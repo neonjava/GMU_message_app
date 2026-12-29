@@ -60,14 +60,15 @@ class Database {
 /// new one after it.
 const _migrations = [
   '''
+-- Starts at 1, because a device asking for changes since 0 has never synced.
 CREATE TABLE counter (rev INTEGER NOT NULL);
-INSERT INTO counter VALUES (0);
+INSERT INTO counter VALUES (1);
 
 CREATE TABLE users (
   id            TEXT PRIMARY KEY,
   username      TEXT NOT NULL UNIQUE,
   display_name  TEXT NOT NULL,
-  department    TEXT NOT NULL DEFAULT '',
+  headline    TEXT NOT NULL DEFAULT '',
   about         TEXT NOT NULL DEFAULT '',
   colour        INTEGER NOT NULL DEFAULT 0,
   password_hash TEXT NOT NULL,

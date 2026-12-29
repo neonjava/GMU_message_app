@@ -120,8 +120,8 @@ void main() {
     final socket = await ravi.connect();
     await asha.put('/v1/me', {
       'displayName': 'Asha K',
-      'department': 'ECE',
-      'about': 'In the lab',
+      'headline': 'Designer',
+      'about': 'Out for coffee',
       'colour': 99,
     });
     final user = (await socket.next<UserEvent>()).user;
@@ -129,14 +129,14 @@ void main() {
     expect(user.colour, Limits.colourCount - 1);
   });
 
-  test('search finds people by name or department', () async {
+  test('search finds people by name or headline', () async {
     final server = await TestServer.start();
     final asha = await server.user('asha');
     await server.user('ravi');
     Future<int> count(String query) async =>
         (await asha.list('/v1/users?q=$query')).length;
     expect(await count('rav'), 1);
-    expect(await count('cse'), 1, reason: 'never lists yourself');
+    expect(await count('engineer'), 1, reason: 'never lists yourself');
     expect(await count('r'), 0, reason: 'one letter is too vague');
     expect(await count('%25%25'), 0, reason: 'wildcards are plain text');
   });

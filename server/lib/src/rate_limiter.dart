@@ -1,3 +1,5 @@
+import 'dart:math';
+
 /// A token bucket per key: short bursts are fine, a steady flood is not.
 class RateLimiter {
   RateLimiter({
@@ -22,7 +24,8 @@ class RateLimiter {
 
   double _refilled(({double tokens, DateTime at})? bucket, DateTime now) {
     if (bucket == null) return burst.toDouble();
-    final minutes = now.difference(bucket.at).inMilliseconds / 60000;
+    // The system clock can be set back. That must not empty the bucket.
+    final minutes = max(0, now.difference(bucket.at).inMilliseconds) / 60000;
     final tokens = bucket.tokens + minutes * perMinute;
     return tokens.clamp(0, burst).toDouble();
   }

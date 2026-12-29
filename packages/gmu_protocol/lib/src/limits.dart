@@ -8,7 +8,7 @@ abstract final class Limits {
   /// to keep the server busy.
   static const passwordMax = 128;
   static const displayNameMax = 40;
-  static const departmentMax = 40;
+  static const headlineMax = 40;
   static const aboutMax = 140;
   static const messageMax = 4000;
   static const groupTitleMax = 60;

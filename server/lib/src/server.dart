@@ -89,7 +89,7 @@ class GmuServer {
           username: body.read('username'),
           password: body.read('password'),
           displayName: body.read('displayName'),
-          department: body.read('department'),
+          headline: body.read('headline'),
           colour: body.read('colour'),
         ),
       );
@@ -116,7 +116,7 @@ class GmuServer {
           _accounts.update(
             me.userId,
             displayName: body.read('displayName'),
-            department: body.read('department'),
+            headline: body.read('headline'),
             about: body.read('about'),
             colour: body.read('colour'),
           ),
