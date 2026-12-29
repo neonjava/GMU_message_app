@@ -57,8 +57,9 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze --fatal-infos
       - run: flutter test
-      # The engine comes from our own server instead of Google's.
-      - run: flutter build web --release --no-web-resources-cdn
+      # For the container: the engine comes from our own server instead of
+      # Google's, and so do the accounts.
+      - run: flutter build web --release --no-web-resources-cdn --dart-define=FIREBASE=false
       - uses: actions/upload-artifact@v7
         with:
           name: web
