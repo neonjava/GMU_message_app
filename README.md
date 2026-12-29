@@ -61,7 +61,7 @@ tests.
 - **Never lost, never doubled.** Messages wait on the device while there is no
   network. Repeating a request cannot create a second copy
 - **Opens offline** with everything it has seen before
-- **Private by default.** Argon2id passwords, encrypted token storage on
+- **Protected accounts.** Argon2id passwords, encrypted token storage on
   Android, rate limits, blocking, and deleting your account
 - **Search** through all your messages, `Ctrl`/`Cmd` + `K` on a keyboard
 - **A demo without an account**, which runs the real server code in the app
