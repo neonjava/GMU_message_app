@@ -1,0 +1,10 @@
+*
+!LICENSE
+!packages
+!server
+!app/build/web
+**/.dart_tool
+**/build/test_cache
+server/data
+server/build
+server/Dockerfile
