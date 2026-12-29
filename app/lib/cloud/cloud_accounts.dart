@@ -37,16 +37,15 @@ class FirebaseAccounts implements CloudAccounts {
 
   final FirebaseAuth _auth;
 
-  /// Null when Firebase is turned off or cannot be reached. The rest of the
-  /// app works without it.
-  static Future<FirebaseAccounts?> start() async {
+  /// Null when Firebase is turned off.
+  static Future<CloudAccounts?> start() async {
     final options = firebaseOptions;
     if (!isEnabled || options == null) return null;
     try {
       return await _start(options).timeout(const Duration(seconds: 8));
     } on Object catch (error) {
       debugPrint('Firebase is not available: $error');
-      return null;
+      return const UnreachableAccounts();
     }
   }
 
@@ -139,4 +138,42 @@ class FirebaseAccounts implements CloudAccounts {
     'operation-not-allowed' => 'This way of signing in is not turned on',
     _ => 'Signing in did not work. Try again',
   };
+}
+
+/// Stands in when Firebase could not be loaded, and says so on every try.
+class UnreachableAccounts implements CloudAccounts {
+  const UnreachableAccounts();
+
+  static Future<void> _fail() => Future.error(
+    const ApiError(
+      ErrorCode.invalid,
+      'Signing in is out of reach. Check your internet and start again',
+    ),
+  );
+
+  @override
+  CloudUser? get current => null;
+
+  @override
+  Future<void> signInWithGoogle() => _fail();
+
+  @override
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+  }) => _fail();
+
+  @override
+  Future<void> signIn({required String email, required String password}) =>
+      _fail();
+
+  @override
+  Future<void> sendPasswordReset(String email) => _fail();
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  Future<void> delete() => _fail();
 }

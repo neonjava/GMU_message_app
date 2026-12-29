@@ -30,7 +30,10 @@ Future<void> main() async {
     secrets: createSecretStore(settings),
     accounts: await starting,
   );
-  await session.restore();
-  if (kIsWeb) Smoothness.instance.watch();
+  // For screenshots and trying things out: the demo without signing in.
+  await (const bool.fromEnvironment('DEMO')
+      ? session.startDemo()
+      : session.restore());
+  if (kIsWeb) Smoothness.instance.watchBrowser();
   runApp(GmuMessageApp(session: session));
 }

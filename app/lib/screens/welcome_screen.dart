@@ -25,19 +25,6 @@ class WelcomeScreen extends StatelessWidget {
     'android-preview/gmu-message.apk',
   );
 
-  Future<void> _startDemo(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      // On success the whole app switches over to the chats.
-      await context.read<Session>().startDemo();
-    } on Object catch (error) {
-      debugPrint('Demo failed to start: $error');
-      messenger.showSnackBar(
-        const SnackBar(content: Text('The demo could not start. Try again')),
-      );
-    }
-  }
-
   Future<void> _signInWithGoogle(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -60,8 +47,7 @@ class WelcomeScreen extends StatelessWidget {
         Text('Talk clearly', style: context.text.displaySmall),
         const SizedBox(height: 8),
         Text(
-          'Fast, private messaging for you and your team, on a server that '
-          'is yours.',
+          'Fast, private messaging for you and your team.',
           style: context.text.bodyLarge?.copyWith(
             color: context.palette.inkSoft,
           ),
@@ -93,23 +79,14 @@ class WelcomeScreen extends StatelessWidget {
             child: const Text('Sign in'),
           ),
         ],
-        const SizedBox(height: 4),
-        BusyButton(
-          label: 'Try it without an account',
-          look: ButtonLook.plain,
-          onPressed: () => _startDemo(context),
-        ),
-        if (hasCloud)
-          TextButton(
-            onPressed: () => openPage<void>(context, const SignInScreen()),
-            child: const Text('Use your own server'),
-          ),
-        if (kIsWeb)
+        if (kIsWeb) ...[
+          const SizedBox(height: 6),
           TextButton.icon(
             onPressed: () => launchUrl(_androidApp),
             icon: const Icon(CupertinoIcons.arrow_down_circle, size: 20),
             label: const Text('Download for Android'),
           ),
+        ],
       ],
     );
     return Wallpaper(
