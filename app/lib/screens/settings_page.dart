@@ -26,6 +26,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final me = context.select<ChatStore, User>((store) => store.me);
     final session = context.watch<Session>();
+    final isPlainDemo = session.isDemo && session.cloudUser == null;
     return MainPage(
       title: 'You',
       actions: [
@@ -79,7 +80,7 @@ class SettingsPage extends StatelessWidget {
             SettingsRow(
               icon: CupertinoIcons.square_arrow_right,
               colour: const Color(0xFF1B7F78),
-              label: session.isDemo ? 'Leave the demo' : 'Sign out',
+              label: isPlainDemo ? 'Leave the demo' : 'Sign out',
               onTap: () => _signOut(context, session),
             ),
             if (!session.isDemo)
@@ -91,6 +92,14 @@ class SettingsPage extends StatelessWidget {
                 onTap: () =>
                     openPage<void>(context, const DeleteAccountScreen()),
               ),
+            if (session.cloudUser != null)
+              SettingsRow(
+                icon: CupertinoIcons.trash_fill,
+                colour: const Color(0xFFB3261E),
+                label: 'Delete account',
+                isDestructive: true,
+                onTap: () => _deleteCloudAccount(context, session),
+              ),
           ],
         ),
       ],
@@ -98,16 +107,32 @@ class SettingsPage extends StatelessWidget {
   }
 
   Future<void> _signOut(BuildContext context, Session session) async {
+    final isPlainDemo = session.isDemo && session.cloudUser == null;
     final isSure = await confirm(
       context,
-      title: session.isDemo ? 'Leave the demo?' : 'Sign out?',
+      title: isPlainDemo ? 'Leave the demo?' : 'Sign out?',
       body: session.isDemo
-          ? 'Everything you did in it is erased.'
+          ? 'Everything you did in the chats is erased.'
           : 'Your messages stay on the server. Anything still waiting to be '
                 'sent is lost.',
-      action: session.isDemo ? 'Leave the demo' : 'Sign out',
+      action: isPlainDemo ? 'Leave the demo' : 'Sign out',
     );
     if (isSure) await session.signOut();
+  }
+
+  Future<void> _deleteCloudAccount(
+    BuildContext context,
+    Session session,
+  ) async {
+    final isSure = await confirm(
+      context,
+      title: 'Delete your account?',
+      body: '${session.cloudUser!.email} is removed for good.',
+      action: 'Delete account',
+    );
+    if (isSure && context.mounted) {
+      await attempt(context, session.deleteCloudAccount);
+    }
   }
 }
 

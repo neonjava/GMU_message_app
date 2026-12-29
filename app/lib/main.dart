@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import 'app.dart';
+import 'cloud/cloud_accounts.dart';
 import 'data/local_store.dart';
 import 'data/secret_store.dart';
 import 'data/session.dart';
@@ -20,11 +21,13 @@ Future<void> main() async {
   });
   // Draw behind the status and navigation bars, like the wallpaper should.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  final starting = FirebaseAccounts.start();
   await Future.wait([Hive.initFlutter(), Lens.load()]);
   final settings = await HiveStore.open('settings');
   final session = Session(
     settings: settings,
     secrets: createSecretStore(settings),
+    accounts: await starting,
   );
   await session.restore();
   runApp(GmuMessageApp(session: session));

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:gmu_protocol/gmu_protocol.dart';
 
+import '../cloud/cloud_accounts.dart';
 import '../demo/demo_backend.dart';
 import '../theme/palettes.dart';
 import 'api_client.dart';
@@ -17,10 +18,14 @@ class Session extends ChangeNotifier {
   Session({
     required this._settings,
     required this._secrets,
+    this.accounts,
     Future<LocalStore> Function(String userId)? openCache,
     Backend Function(Uri address)? createBackend,
   }) : _openCache = openCache ?? ((id) => HiveStore.open('chats_$id')),
        _createBackend = createBackend ?? NetworkBackend.new;
+
+  /// Null where signing in with Google or an email address is not offered.
+  final CloudAccounts? accounts;
 
   final LocalStore _settings;
   final SecretStore _secrets;
@@ -37,6 +42,9 @@ class Session extends ChangeNotifier {
   /// Null while signed out.
   ChatStore? get chats => _chats;
   bool get isDemo => _isDemo;
+
+  /// Set while someone uses the app with a Google or email account.
+  CloudUser? get cloudUser => _isDemo ? accounts?.current : null;
 
   /// Why the person ended up at the sign-in screen, if it was not their choice.
   String? get notice => _notice;
@@ -56,14 +64,17 @@ class Session extends ChangeNotifier {
     final saved = _settings.get('server')?['address'] as String?;
     if (saved != null) return saved;
     if (_builtInAddress.isNotEmpty) return _builtInAddress;
-    // The web app is normally served by the chat server itself.
-    return kIsWeb ? Uri.base.origin : '';
+    // Without cloud accounts, the chat server itself serves the web app.
+    return kIsWeb && accounts == null ? Uri.base.origin : '';
   }
 
   /// Picks up the sign-in from last time.
   Future<void> restore() async {
     final saved = await _secrets.read();
-    if (saved == null) return;
+    if (saved == null) {
+      if (accounts?.current != null) await startDemo();
+      return;
+    }
     try {
       final json = jsonDecode(saved) as Json;
       final session = AuthSession.fromJson(json.read('session'));
@@ -113,9 +124,17 @@ class Session extends ChangeNotifier {
     await _start(backend, session);
   }
 
+  /// Signs in with [method] and opens the app under that person's name.
+  Future<void> signInToCloud(
+    Future<void> Function(CloudAccounts accounts) method,
+  ) async {
+    await method(accounts!);
+    await startDemo();
+  }
+
   /// Starts a private server inside the app, with scripted people to talk to.
   Future<void> startDemo() async {
-    final demo = await DemoBackend.start();
+    final demo = await DemoBackend.start(guestName: accounts?.current?.name);
     _isDemo = true;
     await _start(demo, demo.guest);
   }
@@ -147,6 +166,12 @@ class Session extends ChangeNotifier {
     await _end();
   }
 
+  /// Deletes the Google or email account, not one on a chat server.
+  Future<void> deleteCloudAccount() async {
+    await accounts!.delete();
+    await _end(notice: 'Your account was deleted');
+  }
+
   /// Throws when the password is wrong or the server is unreachable.
   Future<void> deleteAccount(String password) async {
     await _chats!.api.deleteAccount(password);
@@ -159,6 +184,7 @@ class Session extends ChangeNotifier {
     _chats = null;
     _notice = notice;
     if (!_isDemo) await _secrets.delete();
+    if (cloudUser != null) await accounts!.signOut();
     _isDemo = false;
     notifyListeners();
     // The screens let go of the store during the next frame.

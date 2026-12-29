@@ -20,7 +20,9 @@ import 'open_database.dart';
 class DemoBackend implements Backend {
   DemoBackend._(this._server);
 
+  /// The visitor is called [guestName], or Hemanth without one.
   static Future<DemoBackend> start({
+    String? guestName,
     Future<Uint8List> Function() drawPicture = drawDemoPicture,
   }) async {
     // Lets the seeded conversations happen earlier today and yesterday.
@@ -36,6 +38,7 @@ class DemoBackend implements Backend {
     final backend = DemoBackend._(server);
     backend._people = await DemoPeople.arrive(
       backend,
+      guestName: guestName,
       picture: await drawPicture(),
       setAge: (age) => offset = -age,
     );
