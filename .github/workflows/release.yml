@@ -56,7 +56,7 @@ jobs:
             cp "app/build/app/outputs/flutter-apk/app-$abi-release.apk" \
               "out/gmu-message-$GITHUB_REF_NAME-$abi.apk"
           done
-          (cd out && sha256sum *.apk > SHA256SUMS)
+          (cd out && sha256sum -- *.apk > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" out/* --verify-tag --generate-notes
 
   container:
