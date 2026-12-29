@@ -8,7 +8,7 @@
 the web, and a server written in Dart that you host yourself in one small
 container.
 
-### [Open the live app →](https://gmu-message-app.web.app)
+### [Open the live app](https://gmu-message-app.web.app) · [Download for Android](https://github.com/neonjava/GMU_message_app/releases/download/android-preview/gmu-message.apk)
 
 [Try it](#try-it) · [Firebase](#firebase) · [Run a server](#run-your-own-server) ·
 [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) ·
@@ -73,6 +73,11 @@ tests.
 
 In the browser: **<https://gmu-message-app.web.app>**. Sign in with Google or an
 email address, or try it without an account.
+
+On an Android phone: [download the
+APK](https://github.com/neonjava/GMU_message_app/releases/download/android-preview/gmu-message.apk)
+and open it. Android asks you to allow installing from your browser first.
+It is a preview build. It has to be removed before installing 1.0.
 
 On your own computer you need [Flutter](https://docs.flutter.dev/get-started/install) 3.47 or newer.
 
@@ -203,6 +208,11 @@ as `v1.0.0`. The first release needs a signing key: run
 - There are no push notifications. New messages arrive while the app is open.
 - Glass bends what is behind it only on phones that use Flutter's Impeller
   renderer. Browsers show the same panes with blur alone.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the checks and the way to a
+pull request.
 
 ## Author
 
