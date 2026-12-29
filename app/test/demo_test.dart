@@ -15,7 +15,7 @@ void main() {
       onSignedOut: () => fail('The demo signed itself out'),
     );
     await untilOnline(store);
-    expect(store.conversations, hasLength(4));
+    expect(store.conversations, hasLength(5));
     expect(store.totalUnread, 3);
     expect(await store.api.openGroups(''), hasLength(3));
 
