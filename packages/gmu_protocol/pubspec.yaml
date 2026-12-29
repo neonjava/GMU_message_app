@@ -1,0 +1,11 @@
+name: gmu_protocol
+description: Models, events and limits shared by the GMU Message app and server.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.26.0
