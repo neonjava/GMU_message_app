@@ -1,5 +1,8 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/api_client.dart';
 import '../data/session.dart';
@@ -16,6 +19,11 @@ import 'sign_up_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
+
+  static final _androidApp = Uri.parse(
+    'https://github.com/neonjava/GMU_message_app/releases/download/'
+    'android-preview/gmu-message.apk',
+  );
 
   Future<void> _startDemo(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -95,6 +103,12 @@ class WelcomeScreen extends StatelessWidget {
           TextButton(
             onPressed: () => openPage<void>(context, const SignInScreen()),
             child: const Text('Use your own server'),
+          ),
+        if (kIsWeb)
+          TextButton.icon(
+            onPressed: () => launchUrl(_androidApp),
+            icon: const Icon(CupertinoIcons.arrow_down_circle, size: 20),
+            label: const Text('Download for Android'),
           ),
       ],
     );

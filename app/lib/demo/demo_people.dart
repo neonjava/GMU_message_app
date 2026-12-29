@@ -41,7 +41,7 @@ class DemoPeople {
       displayName: guestName == null
           ? 'Hemanth'
           : guestName.characters.take(Limits.displayNameMax).string,
-      headline: guestName == null ? 'Mobile engineer' : '',
+      headline: guestName == null ? 'Software developer' : '',
       colour: 6,
     );
     final people = DemoPeople._(backend, guest);
