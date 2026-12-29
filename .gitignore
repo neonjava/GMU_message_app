@@ -1,0 +1,24 @@
+# Dart and Flutter
+.dart_tool/
+.packages
+build/
+coverage/
+*.iml
+.idea/
+.vscode/
+.flutter-plugins-dependencies
+
+# Local server data and secrets
+/server/data/
+.env
+*.jks
+*.keystore
+key.properties
+
+# System
+.DS_Store
+Thumbs.db
+.claude/
+
+# A library: the app and server keep their own lock files
+/packages/gmu_protocol/pubspec.lock
