@@ -5,7 +5,7 @@ class User {
     required this.id,
     required this.username,
     required this.displayName,
-    this.department = '',
+    this.headline = '',
     this.about = '',
     this.colour = 0,
     this.lastSeenAt,
@@ -16,7 +16,7 @@ class User {
     id: json.read('id'),
     username: json.read('username'),
     displayName: json.read('displayName'),
-    department: json.read('department'),
+    headline: json.read('headline'),
     about: json.read('about'),
     colour: json.read('colour'),
     lastSeenAt: json.readTimeOrNull('lastSeenAt'),
@@ -26,7 +26,7 @@ class User {
   final String id;
   final String username;
   final String displayName;
-  final String department;
+  final String headline;
   final String about;
 
   /// Index into the app's avatar palette.
@@ -40,7 +40,7 @@ class User {
     id: id,
     username: username,
     displayName: displayName,
-    department: department,
+    headline: headline,
     about: about,
     colour: colour,
     lastSeenAt: lastSeenAt ?? this.lastSeenAt,
@@ -51,7 +51,7 @@ class User {
     'id': id,
     'username': username,
     'displayName': displayName,
-    'department': department,
+    'headline': headline,
     'about': about,
     'colour': colour,
     'lastSeenAt': encodeTime(lastSeenAt),

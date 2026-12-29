@@ -59,7 +59,7 @@ class TestServer {
         'username': username,
         'password': 'correct horse',
         'displayName': username[0].toUpperCase() + username.substring(1),
-        'department': 'CSE',
+        'headline': 'Engineer',
         'colour': 1,
       }),
     );

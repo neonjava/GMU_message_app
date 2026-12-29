@@ -31,24 +31,24 @@ class Accounts {
     required String username,
     required String password,
     required String displayName,
-    required String department,
+    required String headline,
     required int colour,
   }) async {
     _check(Validate.username(username));
     _check(Validate.password(password));
     _check(Validate.displayName(displayName));
-    _check(Validate.optional(department, Limits.departmentMax));
+    _check(Validate.optional(headline, Limits.headlineMax));
     final passwordHash = await _hasher.hash(password);
     final id = newId();
     final added = _db.execute(
       'INSERT OR IGNORE INTO users '
-      '(id, username, display_name, department, colour, password_hash, '
+      '(id, username, display_name, headline, colour, password_hash, '
       'created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [
         id,
         username,
         displayName.trim(),
-        department.trim(),
+        headline.trim(),
         colour.clamp(0, Limits.colourCount - 1),
         passwordHash,
         _now,
@@ -164,7 +164,7 @@ class Accounts {
     _db.transaction(() {
       leaveGroups();
       _db.execute(
-        'UPDATE users SET username = ?, display_name = ?, department = ?, '
+        'UPDATE users SET username = ?, display_name = ?, headline = ?, '
         'about = ?, password_hash = ?, last_seen_at = NULL, deleted_at = ? '
         'WHERE id = ?',
         ['deleted:$id', 'Deleted account', '', '', '', _now, id],
@@ -194,7 +194,7 @@ class Accounts {
     id: row['id'] as String,
     username: row['deleted_at'] == null ? row['username'] as String : '',
     displayName: row['display_name'] as String,
-    department: row['department'] as String,
+    headline: row['headline'] as String,
     about: row['about'] as String,
     colour: row['colour'] as int,
     lastSeenAt: timeOf(row['last_seen_at']),
@@ -204,19 +204,19 @@ class Accounts {
   User update(
     String userId, {
     required String displayName,
-    required String department,
+    required String headline,
     required String about,
     required int colour,
   }) {
     _check(Validate.displayName(displayName));
-    _check(Validate.optional(department, Limits.departmentMax));
+    _check(Validate.optional(headline, Limits.headlineMax));
     _check(Validate.optional(about, Limits.aboutMax));
     _db.execute(
-      'UPDATE users SET display_name = ?, department = ?, about = ?, '
+      'UPDATE users SET display_name = ?, headline = ?, about = ?, '
       'colour = ? WHERE id = ?',
       [
         displayName.trim(),
-        department.trim(),
+        headline.trim(),
         about.trim(),
         colour.clamp(0, Limits.colourCount - 1),
         userId,
@@ -237,7 +237,7 @@ class Accounts {
 SELECT * FROM users
 WHERE id <> ?1 AND deleted_at IS NULL
   AND (username LIKE ?2 ESCAPE '\' OR display_name LIKE ?2 ESCAPE '\'
-       OR department LIKE ?2 ESCAPE '\')
+       OR headline LIKE ?2 ESCAPE '\')
   AND id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ?1)
 ORDER BY display_name COLLATE NOCASE LIMIT 30''',
         [userId, pattern],

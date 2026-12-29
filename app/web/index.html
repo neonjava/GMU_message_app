@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="description" content="GMU Message, a real-time messenger you can host yourself.">
+  <meta name="theme-color" content="#D3DFF6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GMU Message">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>GMU Message</title>
+  <style>
+    /* Shown until Flutter draws its first frame. */
+    html, body { height: 100%; margin: 0; background: #D3DFF6; }
+    @media (prefers-color-scheme: dark) { html, body { background: #171C33; } }
+    #loading { height: 100%; display: grid; place-items: center; }
+    #loading img { width: 88px; height: 88px; }
+  </style>
+</head>
+<body>
+  <div id="loading"><img src="icons/Icon-192.png" alt="GMU Message is loading"></div>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

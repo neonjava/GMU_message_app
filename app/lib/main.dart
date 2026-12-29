@@ -1,0 +1,31 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+
+import 'app.dart';
+import 'data/local_store.dart';
+import 'data/secret_store.dart';
+import 'data/session.dart';
+import 'widgets/glass.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Red Hat fonts',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
+  // Draw behind the status and navigation bars, like the wallpaper should.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  await Future.wait([Hive.initFlutter(), Lens.load()]);
+  final settings = await HiveStore.open('settings');
+  final session = Session(
+    settings: settings,
+    secrets: createSecretStore(settings),
+  );
+  await session.restore();
+  runApp(GmuMessageApp(session: session));
+}
