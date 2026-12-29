@@ -11,6 +11,7 @@ import 'data/local_store.dart';
 import 'data/secret_store.dart';
 import 'data/session.dart';
 import 'widgets/glass.dart';
+import 'widgets/smoothness.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,5 +31,6 @@ Future<void> main() async {
     accounts: await starting,
   );
   await session.restore();
+  if (kIsWeb) Smoothness.instance.watch();
   runApp(GmuMessageApp(session: session));
 }

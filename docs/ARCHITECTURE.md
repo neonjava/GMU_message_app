@@ -113,6 +113,11 @@ towards the edge like thick glass. Impeller supports this. Other renderers skip
 the second pass. `GlassPanel` looks alike without reading the backdrop and is
 used on anything that only covers the wallpaper, which keeps scrolling cheap.
 
+Browsers without a graphics card cannot blur that fast. `Smoothness` watches
+the frame times on the web, and after a run of slow frames all glass turns to
+plain frosted panes. The wallpaper is drawn once and kept as a picture, because
+browsers paint the whole window again on every frame.
+
 ### Motion
 
 [`motion.dart`](../app/lib/widgets/motion.dart) has the few movements the app

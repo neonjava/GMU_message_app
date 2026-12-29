@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/palettes.dart';
+import 'smoothness.dart';
 
 /// Loads the lens shader once, before the first frame.
 ///
@@ -50,14 +51,34 @@ class Glass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     // Follows the operating system's "increase contrast" setting.
     final solid = MediaQuery.highContrastOf(context);
+    return ValueListenableBuilder(
+      valueListenable: Smoothness.instance,
+      child: child,
+      builder: (context, isLive, child) => _pane(
+        context,
+        isLive: isLive,
+        // Without blur, what is behind the pane must not show through.
+        tint: solid || !isLive ? max(tint, blur < 1 ? 0 : 0.96) : tint,
+        child: child!,
+      ),
+    );
+  }
+
+  Widget _pane(
+    BuildContext context, {
+    required bool isLive,
+    required double tint,
+    required Widget child,
+  }) {
+    final p = context.palette;
     return CustomPaint(
       painter: _ShadowPainter(radius, p),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: _LensBackdrop(
+          isLive: isLive,
           radius: radius,
           blur: blur,
           route: ModalRoute.of(context),
@@ -65,7 +86,7 @@ class Glass extends StatelessWidget {
           pixelRatio: MediaQuery.devicePixelRatioOf(context),
           shine: p.shine,
           child: CustomPaint(
-            painter: _FillPainter(p.glass, solid ? 0.96 : tint),
+            painter: _FillPainter(p.glass, tint),
             foregroundPainter: _RimPainter(radius, p),
             child: Material(type: MaterialType.transparency, child: child),
           ),
@@ -77,6 +98,7 @@ class Glass extends StatelessWidget {
 
 class _LensBackdrop extends SingleChildRenderObjectWidget {
   const _LensBackdrop({
+    required this.isLive,
     required this.radius,
     required this.blur,
     required this.route,
@@ -86,6 +108,8 @@ class _LensBackdrop extends SingleChildRenderObjectWidget {
     super.child,
   });
 
+  /// Whether to show what is behind the glass at all.
+  final bool isLive;
   final double radius;
   final double blur;
   final ModalRoute<Object?>? route;
@@ -99,14 +123,17 @@ class _LensBackdrop extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderLensBackdrop(radius, blur, route, swipe, pixelRatio, shine);
+      _RenderLensBackdrop(radius, blur, route, swipe, pixelRatio, shine)
+        ..isLive = isLive;
 
   @override
   void updateRenderObject(
     BuildContext context,
     // ignore: library_private_types_in_public_api
     _RenderLensBackdrop renderObject,
-  ) => renderObject.update(radius, blur, route, swipe, pixelRatio, shine);
+  ) => renderObject
+    ..isLive = isLive
+    ..update(radius, blur, route, swipe, pixelRatio, shine);
 }
 
 class _RenderLensBackdrop extends RenderProxyBox {
@@ -118,6 +145,14 @@ class _RenderLensBackdrop extends RenderProxyBox {
     this._pixelRatio,
     this._shine,
   );
+
+  var _isLive = true;
+  set isLive(bool value) {
+    if (value == _isLive) return;
+    _isLive = value;
+    markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
 
   double _radius;
   double _blur;
@@ -193,10 +228,16 @@ class _RenderLensBackdrop extends RenderProxyBox {
   }
 
   @override
-  bool get alwaysNeedsCompositing => true;
+  bool get alwaysNeedsCompositing => _isLive;
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    if (!_isLive) {
+      _blurLayer.layer = null;
+      layer = null;
+      super.paint(context, offset);
+      return;
+    }
     final blur = ui.ImageFilter.compose(
       outer: const ColorFilter.matrix(_vivid),
       inner: ui.ImageFilter.blur(
