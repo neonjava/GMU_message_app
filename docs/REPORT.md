@@ -1,5 +1,9 @@
 # GMU Message: project report
 
+![GMU Message](screenshots/banner.webp)
+
+By [neonjava](https://github.com/neonjava), software developer
+
 ## Summary
 
 GMU Message is a real-time messenger for teams and communities that want to
@@ -39,12 +43,15 @@ invented.
 
 ### Welcome
 
-The lens can be dragged over the conversation behind it.
+The lens can be dragged over the conversation behind it. On a phone it bends
+what it covers, as in the last picture, which was taken on one.
 
 <p>
   <img src="screenshots/welcome-light.webp" width="32%" alt="Welcome screen, light">
   <img src="screenshots/welcome-dark.webp" width="32%" alt="Welcome screen, dark">
 </p>
+
+![The lens on a phone](screenshots/lens.webp)
 
 ### Chats
 
@@ -119,7 +126,7 @@ From 840 pixels on, the list and the conversation are side by side.
 | -------------- | ----- | --------------------------------------------------------------------------------------- |
 | `gmu_protocol` | 17    | Models, events and validation survive the trip to JSON and back                         |
 | `server`       | 48    | Accounts, permissions, chats, images, rate limits and sockets over a real connection     |
-| `app`          | 35    | Sync, offline sending, lost replies, all main screens, motion, contrast, very large text |
+| `app`          | 36    | Sync, offline sending, lost replies, all main screens, motion, contrast, very large text |
 
 The app's tests run against the real server code instead of a mock. They can cut
 the connection or lose a single reply, which is how the promise "never lost,
@@ -130,6 +137,7 @@ Problems the tests and trial runs found, all fixed:
 - A new server started counting changes at 0, which devices read as "never
   synced". Someone who joined early could have missed messages for good.
 - The glide of a chat to the top measured itself at a moment Flutter forbids.
+- The tab bar's drop slid away when a finger rested between two tabs.
 - The refraction was drawn in the wrong place after a blur, so blur and
   refraction became two separate passes.
 

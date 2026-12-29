@@ -1,31 +1,71 @@
 # GMU Message
 
+![GMU Message in its light and dark theme](docs/screenshots/banner.webp)
+
 [![CI](https://github.com/neonjava/GMU_message_app/actions/workflows/ci.yml/badge.svg)](https://github.com/neonjava/GMU_message_app/actions/workflows/ci.yml)
 
-A real-time messenger with a liquid glass interface. The app is written in
-Flutter and runs on Android and the web. The server is written in Dart and
-runs as one small container that you host yourself.
+**A real-time messenger made of liquid glass.** One Flutter app for Android and
+the web, and a server written in Dart that you host yourself in one small
+container.
 
-<p>
-  <img src="docs/screenshots/chat-light.webp" width="24%" alt="A conversation in the light theme">
-  <img src="docs/screenshots/chats-light.webp" width="24%" alt="The list of chats">
-  <img src="docs/screenshots/group-dark.webp" width="24%" alt="A group with a photo in the dark theme">
-  <img src="docs/screenshots/menu-dark.webp" width="24%" alt="Reacting to a message">
-</p>
+[Try it](#try-it) · [Run a server](#run-your-own-server) ·
+[Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) ·
+[Report with all screens](docs/REPORT.md)
 
-![The app in a wide window](docs/screenshots/desktop-dark.webp)
+## Features
 
-More pictures are in the [project report](docs/REPORT.md).
+### Glass that bends light
 
-## What it does
+A shader refracts what is behind each floating pane, down to the colour fringes
+at the rim. This is a capture from a phone:
 
-- Direct chats, private groups and open groups anyone on the server can join
-- Replies, reactions, photos, editing within 15 minutes, and deleting
-- Sent, delivered and read ticks, typing indicators and who is online
-- Works offline: old messages stay readable, new ones are sent later, once
-- Search through all your messages, blocking, and deleting your account
-- A light and a dark theme, large text, and reduced motion
-- A demo inside the app that needs no account and no server
+![A glass lens bending the messages behind it](docs/screenshots/lens.webp)
+
+### Movement that follows your finger
+
+<img src="docs/screenshots/swipe.webp" align="right" width="250" alt="Swiping between the pages of the app">
+
+- Drag the tab bar and the pages come along. The drop stretches between tabs,
+  and labels change colour exactly at its edge
+- A chat glides to the top when a message arrives
+- Pictures of people fly from the list into the chat and on to their profile
+- A new theme spreads over the screen from where you tapped
+- Swipe a message to answer it, tap it twice to love it
+- All of it stops if the phone is set to remove animations
+
+<br clear="right">
+
+### Conversations
+
+| Direct chats | Groups with photos | Reactions and actions | Open groups |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/neonjava-dark.webp" alt="A direct chat"> | <img src="docs/screenshots/group-dark.webp" alt="A group with a photo"> | <img src="docs/screenshots/menu-dark.webp" alt="Holding a message"> | <img src="docs/screenshots/discover-dark.webp" alt="Open groups to join"> |
+| Replies, sent, delivered and read ticks, typing, who is online | Private or open, with owners and admins | React, reply, copy, edit within 15 minutes, delete | Anyone on the server can find and join them |
+
+### Two themes
+
+Soft colour by day, true black by night. Text contrast in both is checked by
+tests.
+
+| Chats | Conversation | Group | You |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/chats-light.webp" alt="Chats, light"> | <img src="docs/screenshots/chat-light.webp" alt="Conversation, light"> | <img src="docs/screenshots/members-light.webp" alt="Members of a group, light"> | <img src="docs/screenshots/you-light.webp" alt="Profile and settings, light"> |
+| <img src="docs/screenshots/chats-dark.webp" alt="Chats, dark"> | <img src="docs/screenshots/chat-dark.webp" alt="Conversation, dark"> | <img src="docs/screenshots/members-dark.webp" alt="Members of a group, dark"> | <img src="docs/screenshots/you-dark.webp" alt="Profile and settings, dark"> |
+
+### At home on wide windows
+
+![The list and a conversation side by side](docs/screenshots/desktop-dark.webp)
+
+### Under the surface
+
+- **Never lost, never doubled.** Messages wait on the device while there is no
+  network. Repeating a request cannot create a second copy
+- **Opens offline** with everything it has seen before
+- **Protected accounts.** Argon2id passwords, encrypted token storage on
+  Android, rate limits, blocking, and deleting your account
+- **Search** through all your messages, `Ctrl`/`Cmd` + `K` on a keyboard
+- **A demo without an account**, which runs the real server code in the app
+- **More than 100 automated tests**, most of them against the real server code
 
 ## Try it
 
@@ -97,6 +137,10 @@ as `v1.0.0`. The first release needs a signing key: run
 - There are no push notifications. New messages arrive while the app is open.
 - Glass bends what is behind it only on phones that use Flutter's Impeller
   renderer. Browsers show the same panes with blur alone.
+
+## Author
+
+Designed and built by [neonjava](https://github.com/neonjava), software developer.
 
 ## Licence
 

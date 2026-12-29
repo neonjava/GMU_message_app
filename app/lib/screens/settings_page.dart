@@ -140,9 +140,15 @@ class AboutScreen extends StatelessWidget {
           style: context.text.headlineMedium,
         ),
         Text(
-          'Version $_version by neonjava',
+          'Version $_version',
           textAlign: TextAlign.center,
           style: context.text.bodySmall,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Designed and built by neonjava, software developer',
+          textAlign: TextAlign.center,
+          style: context.text.bodyMedium,
         ),
         const SizedBox(height: 24),
         Panel(

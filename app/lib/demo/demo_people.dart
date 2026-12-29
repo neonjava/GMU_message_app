@@ -14,6 +14,7 @@ class DemoPeople {
 
   static const _cast = [
     ('ruthwin', 'Ruthwin', 'Product designer', 5, 'Pixels, then coffee.'),
+    ('neonjava', 'neonjava', 'Software developer', 2, 'I built this app.'),
     ('ananya', 'Ananya Rao', 'Engineering lead', 7, 'Ask me about releases.'),
     ('farhan', 'Farhan Ali', 'Backend engineer', 3, 'Makes slow things fast.'),
     ('meera', 'Meera Iyer', 'Marketing', 0, 'Always looking for the story.'),
@@ -195,6 +196,30 @@ class DemoPeople {
       ago(minutes: 24),
       'Great work. Go or no-go call at 4?',
     );
+
+    final neonjava = await api('neonjava').openDirect(guest.user.id);
+    await say(
+      api('neonjava'),
+      neonjava,
+      ago(minutes: 58),
+      'New build is up. Dark mode is properly black now.',
+    );
+    await say(me, neonjava, ago(minutes: 55), 'Finally! And the tab bar?');
+    await say(
+      api('neonjava'),
+      neonjava,
+      ago(minutes: 54),
+      'Swipe between the pages and watch it stretch.',
+    );
+    final smooth = await say(
+      me,
+      neonjava,
+      ago(minutes: 51),
+      'So smooth. Shipping it.',
+    );
+    await api('neonjava').react(smooth.id, '❤️');
+    await api('neonjava').markRead(neonjava.id, 1000);
+    await me.markRead(neonjava.id, 1000);
 
     final ruthwin = await api('ruthwin').openDirect(guest.user.id);
     await say(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:flutter/gestures.dart' show Drag;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -160,6 +161,7 @@ class _TabBarState extends State<_TabBar> {
   ];
 
   var _isDragging = false;
+  Drag? _drag;
 
   /// Where the drop is, in tabs from the left.
   double get _position {
@@ -176,16 +178,27 @@ class _TabBarState extends State<_TabBar> {
     ),
   );
 
-  void _onDrag(Offset at) {
-    setState(() => _isDragging = true);
-    final tab = (at.dx / (context.size!.width / _tabs.length) - 0.5).clamp(
-      0.0,
-      _tabs.length - 1.0,
+  /// Moves the pages as if they were swiped themselves, so they stay where the
+  /// finger is, even when it rests between two tabs.
+  void _onDrag(DragUpdateDetails details) {
+    final pages = widget.pages.position;
+    _drag ??= pages.drag(DragStartDetails(), () => _drag = null);
+    if (!_isDragging) setState(() => _isDragging = true);
+    final tab =
+        (details.localPosition.dx / (context.size!.width / _tabs.length) - 0.5)
+            .clamp(0.0, _tabs.length - 1.0);
+    final distance = pages.pixels - tab * pages.viewportDimension;
+    _drag?.update(
+      DragUpdateDetails(
+        globalPosition: details.globalPosition,
+        delta: Offset(distance, 0),
+        primaryDelta: distance,
+      ),
     );
-    widget.pages.jumpTo(tab * widget.pages.position.viewportDimension);
   }
 
   void _onDragEnd() {
+    _drag?.cancel();
     setState(() => _isDragging = false);
     _goTo(_position.round());
   }
@@ -193,10 +206,13 @@ class _TabBarState extends State<_TabBar> {
   @override
   Widget build(BuildContext context) {
     final unread = context.select<ChatStore, int>((s) => s.totalUnread);
+    final p = context.palette;
     return GestureDetector(
-      onHorizontalDragUpdate: (details) => _onDrag(details.localPosition),
+      onHorizontalDragUpdate: _onDrag,
       onHorizontalDragEnd: (_) => _onDragEnd(),
-      onHorizontalDragCancel: () => setState(() => _isDragging = false),
+      onHorizontalDragCancel: () {
+        if (_isDragging) _onDragEnd();
+      },
       child: AnimatedScale(
         scale: _isDragging ? 1.03 : 1,
         duration: const Duration(milliseconds: 260),
@@ -204,49 +220,48 @@ class _TabBarState extends State<_TabBar> {
         child: Glass(
           child: SizedBox(
             height: _TabBar.height,
-            child: Stack(
-              children: [
-                AnimatedBuilder(
-                  animation: widget.pages,
-                  builder: (context, child) {
-                    final position = _position;
-                    // Longest halfway between two tabs, like a pulled drop.
-                    final pull = sin((position % 1) * pi);
-                    return Align(
-                      alignment: Alignment(position - 1, 0),
-                      child: FractionallySizedBox(
-                        widthFactor: 1 / _tabs.length,
-                        child: Transform.scale(
-                          scaleX: 1 + 0.2 * pull,
-                          scaleY: 1 - 0.1 * pull,
-                          child: child,
-                        ),
-                      ),
-                    );
-                  },
-                  child: AnimatedPadding(
-                    duration: const Duration(milliseconds: 200),
-                    padding: EdgeInsets.all(_isDragging ? 2 : 5),
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: context.palette.raised,
-                        shape: StadiumBorder(
-                          side: BorderSide(color: context.palette.light(0.7)),
-                        ),
-                      ),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                ),
-                Row(
+            child: TweenAnimationBuilder(
+              tween: Tween(end: _isDragging ? 2.0 : 5.0),
+              duration: const Duration(milliseconds: 200),
+              builder: (context, inset, _) {
+                _DropClipper clip({required bool isInside}) => _DropClipper(
+                  pages: widget.pages,
+                  position: () => _position,
+                  count: _tabs.length,
+                  inset: inset,
+                  isInside: isInside,
+                );
+                // The tabs are drawn twice, in both colours, and meet at the
+                // edge of the drop. So a label it half covers stays readable.
+                return Stack(
                   children: [
-                    for (final (i, tab) in _tabs.indexed)
-                      Expanded(
-                        child: _tab(context, i, tab, i == 0 ? unread : 0),
+                    ExcludeSemantics(
+                      child: ClipPath(
+                        clipper: clip(isInside: false),
+                        child: _row(context, unread, p.ink),
                       ),
+                    ),
+                    ExcludeSemantics(
+                      child: ClipPath(
+                        clipper: clip(isInside: true),
+                        child: ColoredBox(
+                          color: p.drop,
+                          child: _row(context, unread, p.onDrop),
+                        ),
+                      ),
+                    ),
+                    // Clips swallow touches, so these are separate.
+                    Row(
+                      children: [
+                        for (final (i, (_, _, label)) in _tabs.indexed)
+                          Expanded(
+                            child: _button(i, label, i == 0 ? unread : 0),
+                          ),
+                      ],
+                    ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
         ),
@@ -254,51 +269,103 @@ class _TabBarState extends State<_TabBar> {
     );
   }
 
+  Widget _button(int index, String label, int unread) => Semantics(
+    button: true,
+    selected: index == widget.selected,
+    label: unread == 0 ? label : '$label, $unread unread',
+    child: InkWell(
+      customBorder: const StadiumBorder(),
+      // The drop already answers. A second shape around it would be a halo.
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      onTap: () => _goTo(index),
+      child: const SizedBox.expand(),
+    ),
+  );
+
+  Widget _row(BuildContext context, int unread, Color colour) => Row(
+    children: [
+      for (final (i, tab) in _tabs.indexed)
+        Expanded(child: _tab(context, i, tab, i == 0 ? unread : 0, colour)),
+    ],
+  );
+
   Widget _tab(
     BuildContext context,
     int index,
     (IconData, IconData, String) tab,
     int unread,
+    Color colour,
   ) {
     final p = context.palette;
     final (icon, filled, label) = tab;
     final isCurrent = index == widget.selected;
-    final colour = isCurrent ? p.accent : p.ink;
-    return Semantics(
-      button: true,
-      selected: index == widget.selected,
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: () => _goTo(index),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Badge(
-              isLabelVisible: unread > 0,
-              label: Text(unread > 99 ? '99+' : '$unread'),
-              backgroundColor: p.accent,
-              textColor: p.onAccent,
-              child: AnimatedScale(
-                scale: isCurrent ? 1.1 : 1,
-                duration: const Duration(milliseconds: 300),
-                curve: springy,
-                child: Icon(isCurrent ? filled : icon, size: 25, color: colour),
-              ),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              label,
-              textScaler: MediaQuery.textScalerOf(context)
-                  .clamp(maxScaleFactor: 1.2),
-              style: context.text.labelSmall?.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: colour,
-              ),
-            ),
-          ],
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Badge(
+          isLabelVisible: unread > 0,
+          label: Text(unread > 99 ? '99+' : '$unread'),
+          backgroundColor: p.unread,
+          textColor: Colors.white,
+          child: AnimatedScale(
+            scale: isCurrent ? 1.1 : 1,
+            duration: const Duration(milliseconds: 300),
+            curve: springy,
+            child: Icon(isCurrent ? filled : icon, size: 25, color: colour),
+          ),
         ),
-      ),
+        const SizedBox(height: 1),
+        Text(
+          label,
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: 1.2),
+          style: context.text.labelSmall?.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: colour,
+          ),
+        ),
+      ],
     );
   }
+}
+
+/// The shape of the drop, or everything around it.
+class _DropClipper extends CustomClipper<Path> {
+  _DropClipper({
+    required PageController pages,
+    required this.position,
+    required this.count,
+    required this.inset,
+    required this.isInside,
+  }) : super(reclip: pages);
+
+  final ValueGetter<double> position;
+  final int count;
+  final double inset;
+  final bool isInside;
+
+  @override
+  Path getClip(Size size) {
+    final at = position();
+    // Longest halfway between two tabs, like a pulled drop.
+    final pull = sin((at % 1) * pi);
+    final width = size.width / count;
+    final drop = Rect.fromCenter(
+      center: Offset((at + 0.5) * width, size.height / 2),
+      width: (width - 2 * inset) * (1 + 0.2 * pull),
+      height: (size.height - 2 * inset) * (1 - 0.1 * pull),
+    );
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(drop, Radius.circular(drop.height)));
+    if (isInside) return path;
+    return path
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size);
+  }
+
+  @override
+  bool shouldReclip(_DropClipper old) =>
+      old.inset != inset || old.isInside != isInside;
 }

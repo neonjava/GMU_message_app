@@ -218,14 +218,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(page(), 1);
 
-    await tester.tap(find.text('You'));
+    await tester.tap(find.text('You').last);
     await tester.pumpAndSettle();
     expect(page(), 2);
 
     // Dragging along the bar takes the page with it.
     final from = tester.getCenter(find.text('You').last);
     final to = tester.getCenter(find.text('Chats').last);
-    await tester.dragFrom(from, to - from);
+    final finger = await tester.startGesture(from);
+    await finger.moveTo(Offset.lerp(from, to, 0.1)!);
+    await finger.moveTo(Offset.lerp(from, to, 0.25)!);
+    await tester.pumpAndSettle();
+    expect(page(), moreOrLessEquals(1.5, epsilon: 0.05), reason: 'waits');
+    await finger.moveTo(to);
+    await finger.up();
     await tester.pumpAndSettle();
     expect(page(), 0);
     await finish(tester);

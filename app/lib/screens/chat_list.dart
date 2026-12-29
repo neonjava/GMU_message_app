@@ -306,7 +306,7 @@ class _UnreadCount extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 7),
     alignment: Alignment.center,
     decoration: ShapeDecoration(
-      color: context.palette.accent,
+      color: context.palette.unread,
       shape: const StadiumBorder(),
     ),
     child: Text(
@@ -314,7 +314,7 @@ class _UnreadCount extends StatelessWidget {
       semanticsLabel: '$count unread',
       style: context.text.labelMedium?.copyWith(
         height: 1.1,
-        color: context.palette.onAccent,
+        color: Colors.white,
         fontWeight: FontWeight.w600,
       ),
     ),
