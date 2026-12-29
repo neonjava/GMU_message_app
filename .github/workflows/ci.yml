@@ -13,14 +13,25 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  FLUTTER_VERSION: 3.47.8
+
 jobs:
-  protocol:
-    name: Protocol
+  packages:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Protocol
+            path: packages/gmu_protocol
+          - name: Server
+            path: server
     defaults:
       run:
-        working-directory: packages/gmu_protocol
+        working-directory: ${{ matrix.path }}
     steps:
       - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
@@ -28,3 +39,66 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: dart analyze --fatal-infos
       - run: dart test
+
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+      # The engine comes from our own server instead of Google's.
+      - run: flutter build web --release --no-web-resources-cdn
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: app/build/web
+          retention-days: 3
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter build apk --release --target-platform android-arm64
+        working-directory: app
+
+  container:
+    name: Container
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: app/build/web
+      - run: docker build -f server/Dockerfile -t gmu-message .
+      - name: Start it the way compose.yaml does and ask for a page
+        run: |
+          docker compose up --detach --wait --wait-timeout 60
+          curl --fail --silent http://localhost:8080/healthz
+          curl --fail --silent http://localhost:8080/ | grep -q 'GMU Message'
+      - if: failure()
+        run: docker compose logs
