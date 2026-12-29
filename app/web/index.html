@@ -24,6 +24,13 @@
   <script>
     addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
   </script>
+  <script>
+    // Phones have up to four pixels per point. Twice is sharp enough, and
+    // drawing the rest makes scrolling stutter.
+    if (matchMedia('(pointer: coarse)').matches && devicePixelRatio > 2) {
+      Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
