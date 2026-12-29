@@ -22,7 +22,7 @@ jobs:
       run:
         working-directory: packages/gmu_protocol
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
       - run: dart pub get
       - run: dart format --output=none --set-exit-if-changed .
