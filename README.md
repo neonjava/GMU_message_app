@@ -66,13 +66,13 @@ tests.
 - **Protected accounts.** Argon2id passwords, encrypted token storage on
   Android, rate limits, blocking, and deleting your account
 - **Search** through all your messages, `Ctrl`/`Cmd` + `K` on a keyboard
-- **A demo without an account**, which runs the real server code in the app
+- **A demo inside the app**, which runs the real server code
 - **More than 100 automated tests**, most of them against the real server code
 
 ## Try it
 
 In the browser: **<https://gmu-message-app.web.app>**. Sign in with Google or an
-email address, or try it without an account.
+email address.
 
 On an Android phone: [download the
 APK](https://github.com/neonjava/GMU_message_app/releases/download/android-preview/gmu-message.apk)
@@ -83,18 +83,18 @@ On your own computer you need [Flutter](https://docs.flutter.dev/get-started/ins
 
 ```sh
 cd app
-flutter run            # on a phone, or add: -d chrome
+flutter run --dart-define=DEMO=true     # on a phone, or add: -d chrome
 ```
 
-Choose **Try it without an account**. The people in the demo are scripted, but
-the app talks to the real server code, which then runs inside the app.
+This opens the demo without signing in. The people in it are scripted, but the
+app talks to the real server code, which then runs inside the app.
 
 ## Run your own server
 
 With Docker:
 
 ```sh
-(cd app && flutter build web --release --no-web-resources-cdn --dart-define=FIREBASE=false)   # optional
+(cd app && flutter build web --release --wasm --no-web-resources-cdn --dart-define=FIREBASE=false)   # optional
 docker compose up --build
 ```
 
@@ -122,7 +122,7 @@ The live app uses two parts of Firebase: **Hosting** for the web app and
 **Authentication** for Google and email sign-in. There is no Firebase database.
 Someone who signs in gets the demo workspace under their own name, and what
 they write there is gone when they leave. For chats between real people, run
-your own server and choose **Use your own server** in the app.
+your own server and build the app with `--dart-define=FIREBASE=false`.
 
 To set up your own project:
 
@@ -170,7 +170,7 @@ To set up your own project:
 7. Build and publish.
 
    ```sh
-   (cd app && flutter build web --release --no-web-resources-cdn)
+   (cd app && flutter build web --release --wasm --no-web-resources-cdn)
    firebase deploy --only hosting
    ```
 
@@ -199,7 +199,7 @@ web apps, and starts the container.
 
 To release, set the version in `app/pubspec.yaml` and push a matching tag such
 as `v1.0.0`. The first release needs a signing key: run
-`tool/create_keystore.sh` and follow what it prints.
+`dart tool/create_keystore.dart` and follow what it prints.
 
 ## Known limits
 

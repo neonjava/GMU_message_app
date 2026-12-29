@@ -59,7 +59,7 @@ jobs:
       - run: flutter test
       # For the container: the engine comes from our own server instead of
       # Google's, and so do the accounts.
-      - run: flutter build web --release --no-web-resources-cdn --dart-define=FIREBASE=false
+      - run: flutter build web --release --wasm --no-web-resources-cdn --dart-define=FIREBASE=false
       - uses: actions/upload-artifact@v7
         with:
           name: web

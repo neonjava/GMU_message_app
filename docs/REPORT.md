@@ -128,7 +128,7 @@ From 840 pixels on, the list and the conversation are side by side.
 | -------------- | ----- | --------------------------------------------------------------------------------------- |
 | `gmu_protocol` | 17    | Models, events and validation survive the trip to JSON and back                         |
 | `server`       | 48    | Accounts, permissions, chats, images, rate limits and sockets over a real connection     |
-| `app`          | 43    | Sync, offline sending, lost replies, all main screens, motion, contrast, very large text |
+| `app`          | 44    | Sync, offline sending, lost replies, all main screens, motion, contrast, very large text |
 
 The app's tests run against the real server code instead of a mock. They can cut
 the connection or lose a single reply, which is how the promise "never lost,

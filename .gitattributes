@@ -5,3 +5,10 @@
 *.docx binary
 *.pdf binary
 *.bat text eol=crlf
+
+# Platform files that Flutter creates, and the few files that cannot be Dart.
+# GitHub leaves them out of the language bar.
+app/android/** linguist-vendored
+app/web/** linguist-vendored
+*.frag linguist-detectable=false
+Dockerfile linguist-detectable=false

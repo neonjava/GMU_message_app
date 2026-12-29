@@ -20,8 +20,15 @@ class Smoothness extends ValueNotifier<bool> {
   var _frames = 0;
   var _slowFrames = 0;
 
-  /// Watches frames until they turn out to be slow.
-  void watch() => SchedulerBinding.instance.addPersistentFrameCallback(add);
+  /// Phones start with plain panes: their browsers have little time to spare.
+  /// Others keep live glass until frames turn out to be slow.
+  void watchBrowser() {
+    value = switch (defaultTargetPlatform) {
+      TargetPlatform.android || TargetPlatform.iOS => false,
+      _ => true,
+    };
+    SchedulerBinding.instance.addPersistentFrameCallback(add);
+  }
 
   @visibleForTesting
   void add(Duration time) {

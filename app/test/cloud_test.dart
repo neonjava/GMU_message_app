@@ -137,6 +137,23 @@ void main() {
     expect(session.notice, 'Your account was deleted');
   });
 
+  testWidgets('says so when signing in is out of reach', (tester) async {
+    final settings = MemoryStore();
+    await start(
+      tester,
+      Session(
+        settings: settings,
+        secrets: SettingsSecretStore(settings),
+        accounts: const UnreachableAccounts(),
+      ),
+    );
+    expect(find.text('Try it without an account'), findsNothing);
+    expect(find.text('Use your own server'), findsNothing);
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('out of reach'), findsOneWidget);
+  });
+
   test('every name gives a valid username', () {
     for (final name in ['neonjava', 'Asha Rao', 'ಹೇಮಂತ್', 'A', 'x' * 80]) {
       expect(Validate.username(DemoPeople.usernameFor(name)), isNull);

@@ -6,7 +6,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Written by tool/create_keystore.sh on a developer's machine, or by the
+// Written by tool/create_keystore.dart on a developer's machine, or by the
 // release workflow from repository secrets. Never committed.
 val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")

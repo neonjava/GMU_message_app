@@ -4,12 +4,10 @@ import 'package:provider/provider.dart';
 import '../data/api_client.dart';
 import '../data/server_address.dart';
 import '../data/session.dart';
-import '../navigation.dart';
 import '../widgets/busy_button.dart';
 import '../widgets/form_problem.dart';
 import '../widgets/pages.dart';
 import '../widgets/server_field.dart';
-import 'sign_up_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -79,13 +77,6 @@ class _SignInScreenState extends State<SignInScreen> {
             const SizedBox(height: 20),
             FormProblem(_problem),
             BusyButton(label: 'Sign in', onPressed: _submit),
-            if (context.read<Session>().accounts != null) ...[
-              const SizedBox(height: 6),
-              TextButton(
-                onPressed: () => openPage<void>(context, const SignUpScreen()),
-                child: const Text('Create an account on a server'),
-              ),
-            ],
           ],
         ),
       ),

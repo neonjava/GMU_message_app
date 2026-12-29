@@ -115,7 +115,8 @@ used on anything that only covers the wallpaper, which keeps scrolling cheap.
 
 Browsers without a graphics card cannot blur that fast. `Smoothness` watches
 the frame times on the web, and after a run of slow frames all glass turns to
-plain frosted panes. The wallpaper is drawn once and kept as a picture, because
+plain frosted panes. Phone browsers start with those, and draw at most two
+pixels per point. The wallpaper is drawn once and kept as a picture, because
 browsers paint the whole window again on every frame.
 
 ### Motion

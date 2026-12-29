@@ -40,7 +40,7 @@ jobs:
           PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
         run: |
           test -n "$KEYSTORE" && test -n "$PROPERTIES" || {
-            echo "::error::Run tool/create_keystore.sh and add both repository secrets first"
+            echo "::error::Run dart tool/create_keystore.dart and add both repository secrets first"
             exit 1
           }
           base64 --decode <<< "$KEYSTORE" > app/android/app/release.jks
@@ -71,7 +71,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-      - run: flutter build web --release --no-web-resources-cdn --dart-define=FIREBASE=false
+      - run: flutter build web --release --wasm --no-web-resources-cdn --dart-define=FIREBASE=false
         working-directory: app
       - uses: docker/login-action@v4
         with:
