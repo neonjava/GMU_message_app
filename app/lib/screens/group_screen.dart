@@ -12,6 +12,7 @@ import '../widgets/avatar.dart';
 import '../widgets/busy_button.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/glass.dart';
+import '../widgets/motion.dart';
 import '../widgets/pages.dart';
 import '../widgets/panels.dart';
 import '../widgets/people_picker.dart';
@@ -72,7 +73,10 @@ class GroupScreen extends StatelessWidget {
         children: [
           Column(
             children: [
-              GroupAvatar(id: chat.id, title: chat.title, size: 104),
+              AvatarHero(
+                id: isWide(context) ? null : chat.id,
+                child: GroupAvatar(id: chat.id, title: chat.title, size: 104),
+              ),
               const SizedBox(height: 14),
               Text(
                 chat.title,

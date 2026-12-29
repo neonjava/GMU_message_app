@@ -6,6 +6,7 @@ import '../navigation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/busy_button.dart';
 import '../widgets/glass.dart';
+import '../widgets/motion.dart';
 import '../widgets/wallpaper.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_screen.dart';
@@ -70,13 +71,15 @@ class WelcomeScreen extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, box) {
               if (box.maxWidth >= wideLayout) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(width: 380, child: words),
-                    const SizedBox(width: 80),
-                    const SizedBox(width: 420, height: 440, child: _Hero()),
-                  ],
+                return Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(width: 380, child: words),
+                      const SizedBox(width: 80),
+                      const SizedBox(width: 420, height: 440, child: _Hero()),
+                    ],
+                  ),
                 );
               }
               return SingleChildScrollView(
@@ -141,16 +144,18 @@ class _HeroState extends State<_Hero> {
                         spacing: 10,
                         children: [
                           _line(
+                            0,
                             'Hemanth, the new build is out',
                             Alignment.centerLeft,
                           ),
                           _line(
+                            1,
                             'Already on it. The glass looks unreal',
                             Alignment.centerRight,
                             [p.mine.$1, Color.lerp(p.mine.$1, p.mine.$2, 0.4)!],
                           ),
-                          _line('Ship it tonight?', Alignment.centerLeft),
-                          _line('Shipping 🚀', Alignment.centerRight, [
+                          _line(2, 'Ship it tonight?', Alignment.centerLeft),
+                          _line(3, 'Shipping 🚀', Alignment.centerRight, [
                             Color.lerp(p.mine.$1, p.mine.$2, 0.6)!,
                             p.mine.$2,
                           ]),
@@ -169,12 +174,22 @@ class _HeroState extends State<_Hero> {
                         (_at.dy + details.delta.dy / room.height).clamp(0, 1),
                       );
                     }),
-                    child: Glass(
-                      // Moving the lens has to redraw the glass.
-                      key: ValueKey(_at),
-                      tint: 0.06,
-                      blur: 0.6,
-                      child: const SizedBox.square(dimension: _lens),
+                    child: TweenAnimationBuilder(
+                      // Drops in after the last message.
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 1900),
+                      curve: const Interval(0.65, 1, curve: springy),
+                      builder: (_, scale, child) =>
+                          Transform.scale(scale: scale, child: child),
+                      child: Glass(
+                        // Moving the lens has to redraw the glass.
+                        key: ValueKey(_at),
+                        tint: 0.06,
+                        blur: 0.6,
+                        child: const SizedBox.square(dimension: _lens),
+                      ),
                     ),
                   ),
                 ),
@@ -186,29 +201,38 @@ class _HeroState extends State<_Hero> {
     );
   }
 
-  Widget _line(String text, Alignment side, [List<Color>? colours]) => Align(
+  Widget _line(
+    int order,
+    String text,
+    Alignment side, [
+    List<Color>? colours,
+  ]) => Align(
     alignment: side,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        // Not together with a gradient, which would take on its transparency.
-        color: colours == null
-            ? context.palette.glass.withValues(alpha: 0.66)
-            : null,
-        gradient: colours == null
-            ? null
-            : LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: colours,
-              ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
-        child: Text(
-          text,
-          style: context.text.bodyLarge?.copyWith(
-            color: colours == null ? null : Colors.white,
+    child: Entrance(
+      order: order,
+      step: const Duration(milliseconds: 260),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          // Not together with a gradient, which would take on its transparency.
+          color: colours == null
+              ? context.palette.glass.withValues(alpha: 0.66)
+              : null,
+          gradient: colours == null
+              ? null
+              : LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: colours,
+                ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+          child: Text(
+            text,
+            style: context.text.bodyLarge?.copyWith(
+              color: colours == null ? null : Colors.white,
+            ),
           ),
         ),
       ),

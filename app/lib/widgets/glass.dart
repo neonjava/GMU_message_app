@@ -61,6 +61,7 @@ class Glass extends StatelessWidget {
           radius: radius,
           blur: blur,
           route: ModalRoute.of(context),
+          swipe: Scrollable.maybeOf(context, axis: Axis.horizontal)?.position,
           pixelRatio: MediaQuery.devicePixelRatioOf(context),
           shine: p.shine,
           child: CustomPaint(
@@ -79,6 +80,7 @@ class _LensBackdrop extends SingleChildRenderObjectWidget {
     required this.radius,
     required this.blur,
     required this.route,
+    required this.swipe,
     required this.pixelRatio,
     required this.shine,
     super.child,
@@ -87,6 +89,9 @@ class _LensBackdrop extends SingleChildRenderObjectWidget {
   final double radius;
   final double blur;
   final ModalRoute<Object?>? route;
+
+  /// The position of the pages it is on, if they can be swiped.
+  final Listenable? swipe;
   final double pixelRatio;
 
   /// How bright the rim lights up.
@@ -94,14 +99,14 @@ class _LensBackdrop extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderLensBackdrop(radius, blur, route, pixelRatio, shine);
+      _RenderLensBackdrop(radius, blur, route, swipe, pixelRatio, shine);
 
   @override
   void updateRenderObject(
     BuildContext context,
     // ignore: library_private_types_in_public_api
     _RenderLensBackdrop renderObject,
-  ) => renderObject.update(radius, blur, route, pixelRatio, shine);
+  ) => renderObject.update(radius, blur, route, swipe, pixelRatio, shine);
 }
 
 class _RenderLensBackdrop extends RenderProxyBox {
@@ -109,6 +114,7 @@ class _RenderLensBackdrop extends RenderProxyBox {
     this._radius,
     this._blur,
     this._route,
+    this._swipe,
     this._pixelRatio,
     this._shine,
   );
@@ -116,6 +122,7 @@ class _RenderLensBackdrop extends RenderProxyBox {
   double _radius;
   double _blur;
   ModalRoute<Object?>? _route;
+  Listenable? _swipe;
   double _pixelRatio;
   double _shine;
   final ui.FragmentShader? _shader = Lens._program?.fragmentShader();
@@ -125,12 +132,14 @@ class _RenderLensBackdrop extends RenderProxyBox {
     double radius,
     double blur,
     ModalRoute<Object?>? route,
+    Listenable? swipe,
     double pixelRatio,
     double shine,
   ) {
-    if (route != _route) {
+    if (route != _route || swipe != _swipe) {
       if (attached) _unfollow();
       _route = route;
+      _swipe = swipe;
       if (attached) _follow();
     }
     if (radius == _radius &&
@@ -151,11 +160,13 @@ class _RenderLensBackdrop extends RenderProxyBox {
   void _follow() {
     _route?.animation?.addStatusListener(_onStatus);
     _route?.secondaryAnimation?.addStatusListener(_onStatus);
+    _swipe?.addListener(markNeedsPaint);
   }
 
   void _unfollow() {
     _route?.animation?.removeStatusListener(_onStatus);
     _route?.secondaryAnimation?.removeStatusListener(_onStatus);
+    _swipe?.removeListener(markNeedsPaint);
   }
 
   void _onStatus(AnimationStatus status) {

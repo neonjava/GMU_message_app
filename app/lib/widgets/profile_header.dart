@@ -4,14 +4,16 @@ import 'package:gmu_protocol/gmu_protocol.dart';
 import '../theme/app_theme.dart';
 import '../theme/palettes.dart';
 import 'avatar.dart';
+import 'motion.dart';
 
 /// A person at a glance. Also the live preview while filling in a profile, so
 /// empty fields show what will appear there.
 class ProfileHeader extends StatelessWidget {
-  const ProfileHeader(this.user, {super.key, this.isOnline});
+  const ProfileHeader(this.user, {super.key, this.isOnline, this.heroId});
 
   final User user;
   final bool? isOnline;
+  final String? heroId;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,10 @@ class ProfileHeader extends StatelessWidget {
               ),
             ],
           ),
-          child: PersonAvatar(user, size: 108, isOnline: isOnline),
+          child: AvatarHero(
+            id: heroId,
+            child: PersonAvatar(user, size: 108, isOnline: isOnline),
+          ),
         ),
         const SizedBox(height: 18),
         Text(

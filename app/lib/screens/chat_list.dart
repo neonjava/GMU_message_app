@@ -9,6 +9,7 @@ import '../navigation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatar.dart';
 import '../widgets/glass.dart';
+import '../widgets/motion.dart';
 import '../widgets/pages.dart';
 import '../widgets/panels.dart';
 import '../widgets/ticks.dart';
@@ -36,8 +37,15 @@ class ChatList extends StatelessWidget {
         const _StatusLine(),
         _OnlineNow(store),
         if (chats.isEmpty) _empty(store),
-        for (final chat in chats)
-          _ChatRow(chat, store: store, isOpen: chat.id == openId),
+        for (final (i, chat) in chats.indexed)
+          GlideToIndex(
+            key: ValueKey(chat.id),
+            index: i,
+            child: Entrance(
+              order: i,
+              child: _ChatRow(chat, store: store, isOpen: chat.id == openId),
+            ),
+          ),
       ],
     );
   }
@@ -157,56 +165,68 @@ class _ChatRow extends StatelessWidget {
     final p = context.palette;
     final last = chat.lastMessage;
     final isUnread = chat.unread > 0;
-    return Material(
-      color: isOpen ? p.raised : Colors.transparent,
-      shape: smooth(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => openChat(context, chat.id),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          child: Row(
-            children: [
-              ChatAvatar(chat, store: store, size: 56),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            store.titleOf(chat),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.text.titleMedium,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        if (last != null)
-                          Text(
-                            listTime(context, last.createdAt),
-                            style: context.text.labelSmall?.copyWith(
-                              color: isUnread ? p.accent : p.inkSoft,
+    return PressScale(
+      to: 0.975,
+      child: Material(
+        color: isOpen ? p.raised : Colors.transparent,
+        shape: smooth(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => openChat(context, chat.id),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Row(
+              children: [
+                AvatarHero(
+                  // Beside an open chat, both are on the same page.
+                  id: isWide(context) ? null : chat.id,
+                  child: ChatAvatar(chat, store: store, size: 56),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              store.titleOf(chat),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.text.titleMedium,
                             ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Expanded(child: _preview(context, last)),
-                        if (isUnread) ...[
                           const SizedBox(width: 8),
-                          _UnreadCount(chat.unread),
+                          if (last != null)
+                            Text(
+                              listTime(context, last.createdAt),
+                              style: context.text.labelSmall?.copyWith(
+                                color: isUnread ? p.accent : p.inkSoft,
+                              ),
+                            ),
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Expanded(child: _preview(context, last)),
+                          if (isUnread) const SizedBox(width: 8),
+                          PopSwitcher(
+                            child: isUnread
+                                ? _UnreadCount(
+                                    chat.unread,
+                                    key: ValueKey(chat.unread),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -275,7 +295,7 @@ String summaryOf(Message message) {
 }
 
 class _UnreadCount extends StatelessWidget {
-  const _UnreadCount(this.count);
+  const _UnreadCount(this.count, {super.key});
 
   final int count;
 

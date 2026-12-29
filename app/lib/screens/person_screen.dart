@@ -12,9 +12,12 @@ import '../widgets/profile_header.dart';
 import '../widgets/time_text.dart';
 
 class PersonScreen extends StatelessWidget {
-  const PersonScreen(this.initial, {super.key});
+  const PersonScreen(this.initial, {super.key, this.heroId});
 
   final User initial;
+
+  /// The chat this was opened from, whose picture flies over.
+  final String? heroId;
 
   Future<void> _block(BuildContext context, ChatStore store, User user) async {
     final isSure = await confirm(
@@ -40,7 +43,11 @@ class PersonScreen extends StatelessWidget {
       body: PageBody(
         children: [
           const SizedBox(height: 8),
-          ProfileHeader(user, isOnline: !isBlocked && store.isOnline(user.id)),
+          ProfileHeader(
+            user,
+            heroId: isWide(context) ? null : heroId,
+            isOnline: !isBlocked && store.isOnline(user.id),
+          ),
           const SizedBox(height: 10),
           if (!user.isDeleted) ...[
             Text(

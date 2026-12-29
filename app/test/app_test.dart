@@ -208,6 +208,29 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('pages can be swiped, tapped and dragged to', (tester) async {
+    await start(tester);
+    await signInWithChat(tester);
+    double page() =>
+        tester.widget<PageView>(find.byType(PageView)).controller!.page!;
+
+    await tester.fling(find.byType(PageView), const Offset(-250, 0), 1200);
+    await tester.pumpAndSettle();
+    expect(page(), 1);
+
+    await tester.tap(find.text('You'));
+    await tester.pumpAndSettle();
+    expect(page(), 2);
+
+    // Dragging along the bar takes the page with it.
+    final from = tester.getCenter(find.text('You').last);
+    final to = tester.getCenter(find.text('Chats').last);
+    await tester.dragFrom(from, to - from);
+    await tester.pumpAndSettle();
+    expect(page(), 0);
+    await finish(tester);
+  });
+
   testWidgets('a wide window shows the list and the chat together', (
     tester,
   ) async {

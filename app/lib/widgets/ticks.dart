@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gmu_protocol/gmu_protocol.dart';
 
 import '../theme/app_theme.dart';
+import 'motion.dart';
 
 enum Tick {
   waiting('Waiting to send'),
@@ -38,23 +39,26 @@ class Ticks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Icon(
-      switch (tick) {
-        Tick.waiting => CupertinoIcons.clock,
-        Tick.failed => CupertinoIcons.exclamationmark_circle_fill,
-        Tick.sent => Icons.check_rounded,
-        Tick.delivered => Icons.done_all_rounded,
-        Tick.read => CupertinoIcons.checkmark_seal_fill,
-      },
-      size: tick == Tick.sent || tick == Tick.delivered ? 16 : 14,
-      semanticLabel: tick.label,
-      color: isOnColour
-          ? Colors.white
-          : switch (tick) {
-              Tick.failed => Theme.of(context).colorScheme.error,
-              Tick.read => p.accent,
-              _ => p.inkSoft,
-            },
+    return PopSwitcher(
+      child: Icon(
+        key: ValueKey(tick),
+        switch (tick) {
+          Tick.waiting => CupertinoIcons.clock,
+          Tick.failed => CupertinoIcons.exclamationmark_circle_fill,
+          Tick.sent => Icons.check_rounded,
+          Tick.delivered => Icons.done_all_rounded,
+          Tick.read => CupertinoIcons.checkmark_seal_fill,
+        },
+        size: tick == Tick.sent || tick == Tick.delivered ? 16 : 14,
+        semanticLabel: tick.label,
+        color: isOnColour
+            ? Colors.white
+            : switch (tick) {
+                Tick.failed => Theme.of(context).colorScheme.error,
+                Tick.read => p.accent,
+                _ => p.inkSoft,
+              },
+      ),
     );
   }
 }

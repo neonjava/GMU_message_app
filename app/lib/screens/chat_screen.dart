@@ -20,6 +20,7 @@ import '../widgets/emoji_burst.dart';
 import '../widgets/glass.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/message_menu.dart';
+import '../widgets/motion.dart';
 import '../widgets/pages.dart';
 import '../widgets/panels.dart';
 import '../widgets/time_text.dart';
@@ -232,14 +233,19 @@ class _ChatScreenState extends State<ChatScreen> {
         customBorder: const StadiumBorder(),
         onTap: () => openPage<void>(
           context,
-          other == null ? GroupScreen(chat.id) : PersonScreen(other),
+          other == null
+              ? GroupScreen(chat.id)
+              : PersonScreen(other, heroId: chat.id),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(6, 6, 20, 6),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ChatAvatar(chat, store: store, size: 40),
+              AvatarHero(
+                id: isWide(context) ? null : chat.id,
+                child: ChatAvatar(chat, store: store, size: 40),
+              ),
               const SizedBox(width: 10),
               Flexible(
                 child: MediaQuery.withClampedTextScaling(
@@ -255,10 +261,8 @@ class _ChatScreenState extends State<ChatScreen> {
                         style: context.text.titleMedium?.copyWith(height: 1.2),
                       ),
                       if (subtitle.isNotEmpty)
-                        Text(
+                        TextSwitcher(
                           subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: context.text.labelSmall?.copyWith(
                             height: 1.25,
                             color: isTyping ? context.palette.accent : null,

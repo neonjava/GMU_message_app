@@ -11,6 +11,7 @@ import '../widgets/avatar.dart';
 import '../widgets/busy_button.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/glass.dart';
+import '../widgets/motion.dart';
 import '../widgets/pages.dart';
 import '../widgets/panels.dart';
 import '../widgets/people_picker.dart';
@@ -95,8 +96,12 @@ class _DiscoverPageState extends State<DiscoverPage> {
           return Column(
             spacing: 12,
             children: [
-              for (final group in groups)
-                _GroupCard(group, onJoin: () => _join(group)),
+              for (final (i, group) in groups.indexed)
+                Entrance(
+                  key: ValueKey(group.id),
+                  order: i,
+                  child: _GroupCard(group, onJoin: () => _join(group)),
+                ),
             ],
           );
         },

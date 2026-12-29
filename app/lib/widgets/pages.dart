@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'glass.dart';
+import 'motion.dart';
 import 'wallpaper.dart';
 
 /// A page above the main one: floating back button, title and actions, with
@@ -143,6 +144,8 @@ class PageBody extends StatelessWidget {
     children: [
       for (final child in children)
         Center(
+          // Lets the list recognise rows that changed places.
+          key: child.key,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: SizedBox(
@@ -179,8 +182,14 @@ class MainPage extends StatefulWidget {
   State<MainPage> createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> {
+class _MainPageState extends State<MainPage>
+    with AutomaticKeepAliveClientMixin {
+  final _openedAt = DateTime.now();
   var _isCollapsed = false;
+
+  // Swiping to another page and back finds this one as it was.
+  @override
+  bool get wantKeepAlive => true;
 
   bool _onScroll(ScrollUpdateNotification notification) {
     if (notification.metrics.axis != Axis.vertical) return false;
@@ -192,7 +201,12 @@ class _MainPageState extends State<MainPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(
+  Widget build(BuildContext context) {
+    super.build(context);
+    return OpenedAt(_openedAt, child: _content(context));
+  }
+
+  Widget _content(BuildContext context) => Stack(
     children: [
       NotificationListener<ScrollUpdateNotification>(
         onNotification: _onScroll,

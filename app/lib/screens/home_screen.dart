@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +26,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final _pages = PageController();
+
+  /// Keeps the pages when the window changes between narrow and wide.
+  final _mainKey = GlobalKey();
   var _tab = 0;
   late final AppLifecycleListener _lifecycle;
 
@@ -36,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _pages.dispose();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -43,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final main = Scaffold(
+      key: _mainKey,
       extendBody: true,
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -54,10 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
               spacing: 10,
               children: [
                 Expanded(
-                  child: _TabBar(
-                    selected: _tab,
-                    onSelected: (tab) => setState(() => _tab = tab),
-                  ),
+                  child: _TabBar(selected: _tab, pages: _pages),
                 ),
                 GlassButton(
                   label: 'Search messages',
@@ -71,11 +77,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      body: switch (_tab) {
-        0 => const ChatList(),
-        1 => const DiscoverPage(),
-        _ => const SettingsPage(),
-      },
+      body: PageView(
+        controller: _pages,
+        onPageChanged: (tab) {
+          HapticFeedback.selectionClick();
+          setState(() => _tab = tab);
+        },
+        children: const [ChatList(), DiscoverPage(), SettingsPage()],
+      ),
     );
     return CallbackShortcuts(
       bindings: {
@@ -125,15 +134,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// The floating tabs. A drop of brighter glass marks the chosen one. Tap a
-/// tab, or drag the drop to it.
+/// The floating tabs. A drop of brighter glass follows the page as it is
+/// swiped, and can itself be dragged to a tab.
 class _TabBar extends StatefulWidget {
-  const _TabBar({required this.selected, required this.onSelected});
+  const _TabBar({required this.selected, required this.pages});
 
   static const height = 62.0;
 
   final int selected;
-  final ValueChanged<int> onSelected;
+  final PageController pages;
 
   @override
   State<_TabBar> createState() => _TabBarState();
@@ -150,35 +159,46 @@ class _TabBarState extends State<_TabBar> {
     ),
   ];
 
-  /// Where the drop is while a finger holds it, in tabs from the left.
-  double? _dragged;
+  var _isDragging = false;
 
-  int get _current => _dragged?.round() ?? widget.selected;
+  /// Where the drop is, in tabs from the left.
+  double get _position {
+    final pages = widget.pages;
+    final isReady = pages.hasClients && pages.position.hasContentDimensions;
+    return (isReady ? pages.page! : widget.selected.toDouble()).clamp(0, 2);
+  }
+
+  void _goTo(int tab) => unawaited(
+    widget.pages.animateToPage(
+      tab,
+      duration: const Duration(milliseconds: 460),
+      curve: Curves.easeOutQuart,
+    ),
+  );
 
   void _onDrag(Offset at) {
-    final before = _current;
-    final width = context.size!.width / _tabs.length;
-    setState(() => _dragged = (at.dx / width - 0.5).clamp(0, 2));
-    if (_current != before) HapticFeedback.selectionClick();
+    setState(() => _isDragging = true);
+    final tab = (at.dx / (context.size!.width / _tabs.length) - 0.5).clamp(
+      0.0,
+      _tabs.length - 1.0,
+    );
+    widget.pages.jumpTo(tab * widget.pages.position.viewportDimension);
   }
 
   void _onDragEnd() {
-    final chosen = _current;
-    setState(() => _dragged = null);
-    if (chosen != widget.selected) widget.onSelected(chosen);
+    setState(() => _isDragging = false);
+    _goTo(_position.round());
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDragging = _dragged != null;
     final unread = context.select<ChatStore, int>((s) => s.totalUnread);
     return GestureDetector(
-      onHorizontalDragStart: (details) => _onDrag(details.localPosition),
       onHorizontalDragUpdate: (details) => _onDrag(details.localPosition),
       onHorizontalDragEnd: (_) => _onDragEnd(),
-      onHorizontalDragCancel: () => setState(() => _dragged = null),
+      onHorizontalDragCancel: () => setState(() => _isDragging = false),
       child: AnimatedScale(
-        scale: isDragging ? 1.03 : 1,
+        scale: _isDragging ? 1.03 : 1,
         duration: const Duration(milliseconds: 260),
         curve: springy,
         child: Glass(
@@ -186,26 +206,35 @@ class _TabBarState extends State<_TabBar> {
             height: _TabBar.height,
             child: Stack(
               children: [
-                AnimatedAlign(
-                  alignment: Alignment((_dragged ?? widget.selected) - 1.0, 0),
-                  duration: Duration(milliseconds: isDragging ? 70 : 420),
-                  curve: isDragging
-                      ? Curves.linear
-                      : const Cubic(0.3, 1.3, 0.5, 1),
-                  child: FractionallySizedBox(
-                    widthFactor: 1 / _tabs.length,
-                    child: AnimatedPadding(
-                      duration: const Duration(milliseconds: 200),
-                      padding: EdgeInsets.all(isDragging ? 2 : 5),
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: context.palette.raised,
-                          shape: StadiumBorder(
-                            side: BorderSide(color: context.palette.light(0.7)),
-                          ),
+                AnimatedBuilder(
+                  animation: widget.pages,
+                  builder: (context, child) {
+                    final position = _position;
+                    // Longest halfway between two tabs, like a pulled drop.
+                    final pull = sin((position % 1) * pi);
+                    return Align(
+                      alignment: Alignment(position - 1, 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / _tabs.length,
+                        child: Transform.scale(
+                          scaleX: 1 + 0.2 * pull,
+                          scaleY: 1 - 0.1 * pull,
+                          child: child,
                         ),
-                        child: const SizedBox.expand(),
                       ),
+                    );
+                  },
+                  child: AnimatedPadding(
+                    duration: const Duration(milliseconds: 200),
+                    padding: EdgeInsets.all(_isDragging ? 2 : 5),
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: context.palette.raised,
+                        shape: StadiumBorder(
+                          side: BorderSide(color: context.palette.light(0.7)),
+                        ),
+                      ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
@@ -233,14 +262,14 @@ class _TabBarState extends State<_TabBar> {
   ) {
     final p = context.palette;
     final (icon, filled, label) = tab;
-    final isCurrent = index == _current;
+    final isCurrent = index == widget.selected;
     final colour = isCurrent ? p.accent : p.ink;
     return Semantics(
       button: true,
       selected: index == widget.selected,
       child: InkWell(
         customBorder: const StadiumBorder(),
-        onTap: () => widget.onSelected(index),
+        onTap: () => _goTo(index),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

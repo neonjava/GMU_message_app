@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/palettes.dart';
+import 'widgets/motion.dart';
 import 'widgets/theme_reveal.dart';
 
 class GmuMessageApp extends StatelessWidget {
@@ -29,6 +30,7 @@ class GmuMessageApp extends StatelessWidget {
           // A new key throws away every open page when someone signs in or out.
           key: ValueKey(chats),
           title: 'GMU Message',
+          scrollBehavior: const SoftScrollBehavior(),
           debugShowCheckedModeBanner: false,
           theme: buildTheme(palette),
           // ThemeReveal does this instead.
