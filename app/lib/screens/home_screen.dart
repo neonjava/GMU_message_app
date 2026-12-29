@@ -229,7 +229,7 @@ class _TabBarState extends State<_TabBar> {
                     padding: EdgeInsets.all(_isDragging ? 2 : 5),
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: context.palette.raised,
+                        color: context.palette.drop,
                         shape: StadiumBorder(
                           side: BorderSide(color: context.palette.light(0.7)),
                         ),
@@ -242,7 +242,11 @@ class _TabBarState extends State<_TabBar> {
                   children: [
                     for (final (i, tab) in _tabs.indexed)
                       Expanded(
-                        child: _tab(context, i, tab, i == 0 ? unread : 0),
+                        child: AnimatedBuilder(
+                          animation: widget.pages,
+                          builder: (context, _) =>
+                              _tab(context, i, tab, i == 0 ? unread : 0),
+                        ),
                       ),
                   ],
                 ),
@@ -263,7 +267,9 @@ class _TabBarState extends State<_TabBar> {
     final p = context.palette;
     final (icon, filled, label) = tab;
     final isCurrent = index == widget.selected;
-    final colour = isCurrent ? p.accent : p.ink;
+    // Follows the drop, so that it stays readable while the drop slides by.
+    final cover = (1 - (_position - index).abs()).clamp(0.0, 1.0);
+    final colour = Color.lerp(p.ink, p.onDrop, cover)!;
     return Semantics(
       button: true,
       selected: index == widget.selected,
@@ -276,8 +282,8 @@ class _TabBarState extends State<_TabBar> {
             Badge(
               isLabelVisible: unread > 0,
               label: Text(unread > 99 ? '99+' : '$unread'),
-              backgroundColor: p.accent,
-              textColor: p.onAccent,
+              backgroundColor: p.unread,
+              textColor: Colors.white,
               child: AnimatedScale(
                 scale: isCurrent ? 1.1 : 1,
                 duration: const Duration(milliseconds: 300),

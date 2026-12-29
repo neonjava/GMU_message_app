@@ -377,7 +377,10 @@ class GlassPanel extends StatelessWidget {
     borderRadius: BorderRadius.circular(radius),
     child: CustomPaint(
       painter: _FillPainter(context.palette.glass, tint),
-      foregroundPainter: _RimPainter(radius, context.palette),
+      // On black, being lighter is enough to stand out.
+      foregroundPainter: context.palette.isDark
+          ? null
+          : _RimPainter(radius, context.palette),
       child: Material(type: MaterialType.transparency, child: child),
     ),
   );

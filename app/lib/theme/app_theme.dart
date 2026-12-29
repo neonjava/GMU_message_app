@@ -94,7 +94,7 @@ ThemeData buildTheme(Palette p) {
 
   final field = OutlineInputBorder(
     borderRadius: BorderRadius.circular(Corners.control),
-    borderSide: BorderSide(color: p.light(0.65)),
+    borderSide: p.isDark ? BorderSide.none : BorderSide(color: p.light(0.65)),
   );
   const buttonSize = Size(64, 54);
   const pages = CupertinoPageTransitionsBuilder();
@@ -112,6 +112,8 @@ ThemeData buildTheme(Palette p) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: buttonSize,
+        backgroundColor: p.action,
+        foregroundColor: p.onAction,
         shape: const StadiumBorder(),
         textStyle: text.labelLarge,
       ),
@@ -121,7 +123,7 @@ ThemeData buildTheme(Palette p) {
         minimumSize: buttonSize,
         shape: const StadiumBorder(),
         backgroundColor: p.well,
-        side: BorderSide(color: p.light(0.75)),
+        side: p.isDark ? BorderSide.none : BorderSide(color: p.light(0.75)),
         foregroundColor: p.ink,
         textStyle: text.labelLarge,
       ),

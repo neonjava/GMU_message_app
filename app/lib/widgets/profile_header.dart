@@ -25,12 +25,13 @@ class ProfileHeader extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             boxShadow: [
-              BoxShadow(
-                color: avatarColours[user.colour % avatarColours.length].$1
-                    .withValues(alpha: 0.45),
-                blurRadius: 36,
-                offset: const Offset(0, 12),
-              ),
+              if (!context.palette.isDark)
+                BoxShadow(
+                  color: avatarColours[user.colour % avatarColours.length].$1
+                      .withValues(alpha: 0.45),
+                  blurRadius: 36,
+                  offset: const Offset(0, 12),
+                ),
             ],
           ),
           child: AvatarHero(

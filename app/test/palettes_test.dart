@@ -8,8 +8,8 @@ double contrast(Color a, Color b) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/// Soft colours are the point of these themes. This keeps "soft" from turning
-/// into "hard to read": 4.5 is the WCAG AA minimum for normal text.
+/// Keeps soft colours from becoming hard to read. 4.5 is the WCAG AA minimum
+/// for normal text.
 void main() {
   for (final p in Palette.all) {
     test('${p.name} stays readable', () {
@@ -36,11 +36,20 @@ void main() {
           expect(contrast(p.nameOf(colour), panel), greaterThanOrEqualTo(3));
         }
       }
+      expect(contrast(Colors.white, p.unread), greaterThanOrEqualTo(4.5));
+      expect(contrast(p.onAction, p.action), greaterThanOrEqualTo(4.5));
+      expect(contrast(p.onDrop, p.isDark ? p.drop : p.solid), greaterThan(4.5));
       final light = p.base.computeLuminance();
       expect(p.isDark ? light < 0.05 : light > 0.6, isTrue);
-      expect(light, greaterThan(0.005), reason: 'soft, not black');
     });
   }
+
+  test('night is black, without a tint', () {
+    for (final colour in [Palette.night.base, ...Palette.night.glow]) {
+      expect(colour.computeLuminance(), lessThan(0.012));
+      expect(colour.b - colour.r, lessThan(0.02), reason: 'no blue haze');
+    }
+  });
 
   test('avatar initials are readable', () {
     // Initials are large and bold, for which WCAG asks 3 instead of 4.5.

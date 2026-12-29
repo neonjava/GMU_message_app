@@ -97,43 +97,62 @@ class SettingsRow extends StatelessWidget {
   final bool isDestructive;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      child: Row(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: ShapeDecoration(
-              shape: smooth(10),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color.lerp(colour, Colors.white, 0.18)!, colour],
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: ShapeDecoration(
+                shape: smooth(10),
+                // At night a colour for every row would be louder than the
+                // rows themselves.
+                color: p.isDark ? p.raised : null,
+                gradient: p.isDark
+                    ? null
+                    : LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.lerp(colour, Colors.white, 0.18)!,
+                          colour,
+                        ],
+                      ),
+              ),
+              child: Icon(
+                icon,
+                size: 19,
+                color: !p.isDark
+                    ? Colors.white
+                    : isDestructive
+                    ? p.danger
+                    : p.ink,
               ),
             ),
-            child: Icon(icon, size: 19, color: Colors.white),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              label,
-              style: context.text.bodyLarge?.copyWith(
-                color: isDestructive
-                    ? Theme.of(context).colorScheme.error
-                    : null,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: context.text.bodyLarge?.copyWith(
+                  color: isDestructive
+                      ? Theme.of(context).colorScheme.error
+                      : null,
+                ),
               ),
             ),
-          ),
-          Icon(
-            CupertinoIcons.chevron_forward,
-            size: 16,
-            color: context.palette.inkSoft.withValues(alpha: 0.7),
-          ),
-        ],
+            Icon(
+              CupertinoIcons.chevron_forward,
+              size: 16,
+              color: context.palette.inkSoft.withValues(alpha: 0.7),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
