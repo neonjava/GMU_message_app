@@ -12,6 +12,7 @@ class BusyButton extends StatefulWidget {
     required this.onPressed,
     this.look = ButtonLook.filled,
     this.isCompact = false,
+    this.icon,
   });
 
   final String label;
@@ -20,6 +21,9 @@ class BusyButton extends StatefulWidget {
   final Future<void> Function()? onPressed;
   final ButtonLook look;
   final bool isCompact;
+
+  /// Shown before the label.
+  final Widget? icon;
 
   @override
   State<BusyButton> createState() => _BusyButtonState();
@@ -55,7 +59,15 @@ class _BusyButtonState extends State<BusyButton> {
               semanticsLabel: widget.label,
             ),
           )
-        : Text(widget.label, key: const ValueKey('label'));
+        : Row(
+            key: const ValueKey('label'),
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              ?widget.icon,
+              Flexible(child: Text(widget.label, textAlign: TextAlign.center)),
+            ],
+          );
     final button = switch (widget.look) {
       ButtonLook.filled => FilledButton(
         onPressed: onPressed,

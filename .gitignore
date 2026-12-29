@@ -22,3 +22,7 @@ Thumbs.db
 
 # A library: the app and server keep their own lock files
 /packages/gmu_protocol/pubspec.lock
+
+# Firebase tools
+.firebase/
+firebase-debug*.log

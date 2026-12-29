@@ -1,18 +1,29 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../data/api_client.dart';
 import '../data/session.dart';
 import '../navigation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/busy_button.dart';
 import '../widgets/glass.dart';
+import '../widgets/google_mark.dart';
 import '../widgets/motion.dart';
 import '../widgets/wallpaper.dart';
+import 'email_screen.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
+
+  static final _androidApp = Uri.parse(
+    'https://github.com/neonjava/GMU_message_app/releases/download/'
+    'android-preview/gmu-message.apk',
+  );
 
   Future<void> _startDemo(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -27,8 +38,20 @@ class WelcomeScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _signInWithGoogle(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<Session>().signInToCloud(
+        (accounts) => accounts.signInWithGoogle(),
+      );
+    } on Exception catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(describeError(error))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final hasCloud = context.read<Session>().accounts != null;
     final notice = context.select<Session, String?>((s) => s.notice);
     final words = Column(
       mainAxisSize: MainAxisSize.min,
@@ -48,21 +71,45 @@ class WelcomeScreen extends StatelessWidget {
           Text(notice, style: context.text.titleSmall),
         ],
         const SizedBox(height: 24),
-        FilledButton(
-          onPressed: () => openPage<void>(context, const SignUpScreen()),
-          child: const Text('Create account'),
-        ),
-        const SizedBox(height: 10),
-        OutlinedButton(
-          onPressed: () => openPage<void>(context, const SignInScreen()),
-          child: const Text('Sign in'),
-        ),
+        if (hasCloud) ...[
+          BusyButton(
+            label: 'Continue with Google',
+            icon: const GoogleMark(),
+            onPressed: () => _signInWithGoogle(context),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: () => openPage<void>(context, const EmailScreen()),
+            child: const Text('Continue with email'),
+          ),
+        ] else ...[
+          FilledButton(
+            onPressed: () => openPage<void>(context, const SignUpScreen()),
+            child: const Text('Create account'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: () => openPage<void>(context, const SignInScreen()),
+            child: const Text('Sign in'),
+          ),
+        ],
         const SizedBox(height: 4),
         BusyButton(
           label: 'Try it without an account',
           look: ButtonLook.plain,
           onPressed: () => _startDemo(context),
         ),
+        if (hasCloud)
+          TextButton(
+            onPressed: () => openPage<void>(context, const SignInScreen()),
+            child: const Text('Use your own server'),
+          ),
+        if (kIsWeb)
+          TextButton.icon(
+            onPressed: () => launchUrl(_androidApp),
+            icon: const Icon(CupertinoIcons.arrow_down_circle, size: 20),
+            label: const Text('Download for Android'),
+          ),
       ],
     );
     return Wallpaper(

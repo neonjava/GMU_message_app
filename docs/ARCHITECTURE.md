@@ -97,6 +97,14 @@ a real server. `DemoBackend` hands the same requests to a server object inside
 the app with an in-memory database, so the demo exercises the real code. The
 tests use the same seam to cut the connection or lose a reply on purpose.
 
+### Cloud accounts
+
+`CloudAccounts` is sign-in with Google or an email address, through Firebase
+Authentication. It is separate from accounts on a chat server, which does not
+know about Firebase. After signing in, `Session` starts the demo workspace
+under that person's name. If Firebase cannot be reached, the app starts without
+these buttons and everything else works.
+
 ### Glass
 
 `Glass` draws a pane in two passes: the first blurs what is behind it, the
@@ -104,6 +112,11 @@ second runs [`lens.frag`](../app/shaders/lens.frag), which bends the picture
 towards the edge like thick glass. Impeller supports this. Other renderers skip
 the second pass. `GlassPanel` looks alike without reading the backdrop and is
 used on anything that only covers the wallpaper, which keeps scrolling cheap.
+
+Browsers without a graphics card cannot blur that fast. `Smoothness` watches
+the frame times on the web, and after a run of slow frames all glass turns to
+plain frosted panes. The wallpaper is drawn once and kept as a picture, because
+browsers paint the whole window again on every frame.
 
 ### Motion
 

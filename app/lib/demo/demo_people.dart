@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:gmu_protocol/gmu_protocol.dart';
 
 import '../data/api_client.dart';
@@ -27,16 +29,19 @@ class DemoPeople {
 
   static Future<DemoPeople> arrive(
     DemoBackend backend, {
+    String? guestName,
     required Uint8List picture,
     required void Function(Duration age) setAge,
   }) async {
     final anonymous = ApiClient(backend);
     setAge(const Duration(days: 2));
     final guest = await anonymous.register(
-      username: 'hemanth',
+      username: guestName == null ? 'hemanth' : usernameFor(guestName),
       password: 'demo-password',
-      displayName: 'Hemanth',
-      headline: 'Mobile engineer',
+      displayName: guestName == null
+          ? 'Hemanth'
+          : guestName.characters.take(Limits.displayNameMax).string,
+      headline: guestName == null ? 'Software developer' : '',
       colour: 6,
     );
     final people = DemoPeople._(backend, guest);
@@ -63,6 +68,13 @@ class DemoPeople {
       await bot.connect();
     }
     return people;
+  }
+
+  /// Never the name of somebody in the cast, or registering would fail.
+  @visibleForTesting
+  static String usernameFor(String name) {
+    final letters = name.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+    return '${letters.substring(0, min(letters.length, 16))}.you';
   }
 
   Future<void> leave() async {
@@ -226,7 +238,8 @@ class DemoPeople {
       api('ruthwin'),
       ruthwin,
       ago(minutes: 42),
-      'Hemanth, did you see the new glass header?',
+      '${guest.user.displayName.split(' ').first}, did you see the new glass '
+      'header?',
     );
     await say(
       me,

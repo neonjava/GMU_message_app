@@ -8,7 +8,9 @@
 the web, and a server written in Dart that you host yourself in one small
 container.
 
-[Try it](#try-it) · [Run a server](#run-your-own-server) ·
+### [Open the live app](https://gmu-message-app.web.app) · [Download for Android](https://github.com/neonjava/GMU_message_app/releases/download/android-preview/gmu-message.apk)
+
+[Try it](#try-it) · [Firebase](#firebase) · [Run a server](#run-your-own-server) ·
 [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) ·
 [Report with all screens](docs/REPORT.md)
 
@@ -69,7 +71,15 @@ tests.
 
 ## Try it
 
-You need [Flutter](https://docs.flutter.dev/get-started/install) 3.47 or newer.
+In the browser: **<https://gmu-message-app.web.app>**. Sign in with Google or an
+email address, or try it without an account.
+
+On an Android phone: [download the
+APK](https://github.com/neonjava/GMU_message_app/releases/download/android-preview/gmu-message.apk)
+and open it. Android asks you to allow installing from your browser first.
+It is a preview build. It has to be removed before installing 1.0.
+
+On your own computer you need [Flutter](https://docs.flutter.dev/get-started/install) 3.47 or newer.
 
 ```sh
 cd app
@@ -84,7 +94,7 @@ the app talks to the real server code, which then runs inside the app.
 With Docker:
 
 ```sh
-(cd app && flutter build web --release --no-web-resources-cdn)   # optional
+(cd app && flutter build web --release --no-web-resources-cdn --dart-define=FIREBASE=false)   # optional
 docker compose up --build
 ```
 
@@ -105,6 +115,67 @@ dart run bin/server.dart
 
 Put a reverse proxy with HTTPS in front of it before using it over the
 internet. The app refuses unencrypted connections to public addresses.
+
+## Firebase
+
+The live app uses two parts of Firebase: **Hosting** for the web app and
+**Authentication** for Google and email sign-in. There is no Firebase database.
+Someone who signs in gets the demo workspace under their own name, and what
+they write there is gone when they leave. For chats between real people, run
+your own server and choose **Use your own server** in the app.
+
+To set up your own project:
+
+1. Install the tools and sign in.
+
+   ```sh
+   npm install -g firebase-tools
+   firebase login
+   ```
+
+2. Create a project and its apps. Pick an id nobody has taken.
+
+   ```sh
+   firebase projects:create my-chat-app
+   firebase use my-chat-app
+   firebase apps:create WEB "My chat"
+   firebase apps:create ANDROID "My chat" -a io.github.neonjava.gmumessage
+   ```
+
+3. Print both configurations and copy the values into
+   [`app/lib/cloud/firebase_options.dart`](app/lib/cloud/firebase_options.dart).
+   They are not secret: they only name the project.
+
+   ```sh
+   firebase apps:sdkconfig WEB
+   firebase apps:sdkconfig ANDROID
+   ```
+
+4. Turn on email sign-in with `firebase deploy --only auth`. For Google, open
+   **Authentication → Sign-in method → Google** in the
+   [console](https://console.firebase.google.com), enable it and pick a support
+   email.
+
+5. For Google on Android, add the fingerprint of the key that signs the app.
+   Do it again for the release key.
+
+   ```sh
+   keytool -list -v -keystore ~/.android/debug.keystore -storepass android
+   firebase apps:android:sha:create <android app id> <SHA-1>
+   ```
+
+6. To try Google sign-in with `flutter run -d chrome`, add `localhost` under
+   **Authentication → Settings → Authorized domains**.
+
+7. Build and publish.
+
+   ```sh
+   (cd app && flutter build web --release --no-web-resources-cdn)
+   firebase deploy --only hosting
+   ```
+
+Build with `--dart-define=FIREBASE=false` to leave Firebase out. The container
+does that, because the chat server has accounts of its own.
 
 ## Layout of the repository
 
@@ -137,6 +208,11 @@ as `v1.0.0`. The first release needs a signing key: run
 - There are no push notifications. New messages arrive while the app is open.
 - Glass bends what is behind it only on phones that use Flutter's Impeller
   renderer. Browsers show the same panes with blur alone.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the checks and the way to a
+pull request.
 
 ## Author
 
