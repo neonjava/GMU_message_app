@@ -1,0 +1,275 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../data/chat_store.dart';
+import '../navigation.dart';
+import '../theme/app_theme.dart';
+import '../widgets/glass.dart';
+import '../widgets/panels.dart';
+import '../widgets/wallpaper.dart';
+import 'chat_list.dart';
+import 'chat_screen.dart';
+import 'discover_page.dart';
+import 'search_screen.dart';
+import 'settings_page.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  var _tab = 0;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => context.read<ChatStore>().reconnectNow(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final main = Scaffold(
+      extendBody: true,
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: _TabBar(
+                    selected: _tab,
+                    onSelected: (tab) => setState(() => _tab = tab),
+                  ),
+                ),
+                GlassButton(
+                  label: 'Search messages',
+                  icon: CupertinoIcons.search,
+                  size: _TabBar.height,
+                  onPressed: () =>
+                      openPage<void>(context, const SearchScreen()),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: switch (_tab) {
+        0 => const ChatList(),
+        1 => const DiscoverPage(),
+        _ => const SettingsPage(),
+      },
+    );
+    return CallbackShortcuts(
+      bindings: {
+        for (final isMac in [false, true])
+          SingleActivator(
+            LogicalKeyboardKey.keyK,
+            control: !isMac,
+            meta: isMac,
+          ): () =>
+              openPage<void>(context, const SearchScreen()),
+      },
+      child: Focus(autofocus: true, child: _layout(context, main)),
+    );
+  }
+
+  Widget _layout(BuildContext context, Widget main) {
+    if (!isWide(context)) return Wallpaper(child: main);
+    final open = context.watch<OpenChat>().value;
+    return Wallpaper(
+      child: Row(
+        children: [
+          SizedBox(width: 390, child: main),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 14, 14, 14),
+              child: GlassPanel(
+                radius: 32,
+                tint: 0.24,
+                child: open == null
+                    ? const EmptyState(
+                        icon: CupertinoIcons.chat_bubble_2,
+                        title: 'No chat open',
+                        body:
+                            'Pick a conversation on the left to read it here.',
+                      )
+                    : ChatScreen(
+                        open.id,
+                        key: ValueKey(open),
+                        messageId: open.messageId,
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The floating tabs. A drop of brighter glass marks the chosen one. Tap a
+/// tab, or drag the drop to it.
+class _TabBar extends StatefulWidget {
+  const _TabBar({required this.selected, required this.onSelected});
+
+  static const height = 62.0;
+
+  final int selected;
+  final ValueChanged<int> onSelected;
+
+  @override
+  State<_TabBar> createState() => _TabBarState();
+}
+
+class _TabBarState extends State<_TabBar> {
+  static const _tabs = [
+    (CupertinoIcons.chat_bubble_2, CupertinoIcons.chat_bubble_2_fill, 'Chats'),
+    (CupertinoIcons.compass, CupertinoIcons.compass_fill, 'Discover'),
+    (
+      CupertinoIcons.person_crop_circle,
+      CupertinoIcons.person_crop_circle_fill,
+      'You',
+    ),
+  ];
+
+  /// Where the drop is while a finger holds it, in tabs from the left.
+  double? _dragged;
+
+  int get _current => _dragged?.round() ?? widget.selected;
+
+  void _onDrag(Offset at) {
+    final before = _current;
+    final width = context.size!.width / _tabs.length;
+    setState(() => _dragged = (at.dx / width - 0.5).clamp(0, 2));
+    if (_current != before) HapticFeedback.selectionClick();
+  }
+
+  void _onDragEnd() {
+    final chosen = _current;
+    setState(() => _dragged = null);
+    if (chosen != widget.selected) widget.onSelected(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDragging = _dragged != null;
+    final unread = context.select<ChatStore, int>((s) => s.totalUnread);
+    return GestureDetector(
+      onHorizontalDragStart: (details) => _onDrag(details.localPosition),
+      onHorizontalDragUpdate: (details) => _onDrag(details.localPosition),
+      onHorizontalDragEnd: (_) => _onDragEnd(),
+      onHorizontalDragCancel: () => setState(() => _dragged = null),
+      child: AnimatedScale(
+        scale: isDragging ? 1.03 : 1,
+        duration: const Duration(milliseconds: 260),
+        curve: springy,
+        child: Glass(
+          child: SizedBox(
+            height: _TabBar.height,
+            child: Stack(
+              children: [
+                AnimatedAlign(
+                  alignment: Alignment((_dragged ?? widget.selected) - 1.0, 0),
+                  duration: Duration(milliseconds: isDragging ? 70 : 420),
+                  curve: isDragging
+                      ? Curves.linear
+                      : const Cubic(0.3, 1.3, 0.5, 1),
+                  child: FractionallySizedBox(
+                    widthFactor: 1 / _tabs.length,
+                    child: AnimatedPadding(
+                      duration: const Duration(milliseconds: 200),
+                      padding: EdgeInsets.all(isDragging ? 2 : 5),
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: context.palette.raised,
+                          shape: StadiumBorder(
+                            side: BorderSide(color: context.palette.light(0.7)),
+                          ),
+                        ),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    for (final (i, tab) in _tabs.indexed)
+                      Expanded(
+                        child: _tab(context, i, tab, i == 0 ? unread : 0),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(
+    BuildContext context,
+    int index,
+    (IconData, IconData, String) tab,
+    int unread,
+  ) {
+    final p = context.palette;
+    final (icon, filled, label) = tab;
+    final isCurrent = index == _current;
+    final colour = isCurrent ? p.accent : p.ink;
+    return Semantics(
+      button: true,
+      selected: index == widget.selected,
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: () => widget.onSelected(index),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Badge(
+              isLabelVisible: unread > 0,
+              label: Text(unread > 99 ? '99+' : '$unread'),
+              backgroundColor: p.accent,
+              textColor: p.onAccent,
+              child: AnimatedScale(
+                scale: isCurrent ? 1.1 : 1,
+                duration: const Duration(milliseconds: 300),
+                curve: springy,
+                child: Icon(isCurrent ? filled : icon, size: 25, color: colour),
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              label,
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.2),
+              style: context.text.labelSmall?.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: colour,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
