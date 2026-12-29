@@ -344,9 +344,14 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
-  /// Pictures, skin tones, flags and the characters that join them.
+  /// Pictures, skin tones, flags and the characters that join them. Written
+  /// out, because not every platform's RegExp knows the emoji properties.
   static final _emoji = RegExp(
-    r'^(?:\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}\u{200D}\u{FE0F}])+$',
+    '^['
+    r'\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}'
+    r'\u{203C}\u{2049}\u{2122}\u{2139}\u{3030}\u{303D}\u{3297}\u{3299}'
+    r'\u{200D}\u{FE0F}'
+    r']+$',
     unicode: true,
   );
 

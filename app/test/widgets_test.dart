@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gmu_message/widgets/avatar.dart';
+import 'package:gmu_message/widgets/message_bubble.dart';
 import 'package:gmu_message/widgets/ticks.dart';
 import 'package:gmu_message/widgets/time_text.dart';
 import 'package:gmu_protocol/gmu_protocol.dart';
@@ -56,5 +57,14 @@ void main() {
     expect(tick([(5, 5), (2, 5)]), Tick.delivered);
     expect(tick([(5, 5), (7, 7)]), Tick.read);
     expect(tick([]), Tick.sent, reason: 'nobody else is there to read it');
+  });
+
+  test('messages of up to three emoji are shown large', () {
+    for (final text in ['😂', '❤️', '👍🏽', '🇮🇳', '👨‍👩‍👧', '🎉🎉🎉']) {
+      expect(MessageBubble.isJustEmoji(text), isTrue, reason: text);
+    }
+    for (final text in ['', 'ok', '7', '→', 'ok 👍', '🎉🎉🎉🎉']) {
+      expect(MessageBubble.isJustEmoji(text), isFalse, reason: text);
+    }
   });
 }
