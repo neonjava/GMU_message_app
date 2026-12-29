@@ -97,6 +97,14 @@ a real server. `DemoBackend` hands the same requests to a server object inside
 the app with an in-memory database, so the demo exercises the real code. The
 tests use the same seam to cut the connection or lose a reply on purpose.
 
+### Cloud accounts
+
+`CloudAccounts` is sign-in with Google or an email address, through Firebase
+Authentication. It is separate from accounts on a chat server, which does not
+know about Firebase. After signing in, `Session` starts the demo workspace
+under that person's name. If Firebase cannot be reached, the app starts without
+these buttons and everything else works.
+
 ### Glass
 
 `Glass` draws a pane in two passes: the first blurs what is behind it, the
