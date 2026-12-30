@@ -21,8 +21,8 @@ class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   static final _androidApp = Uri.parse(
-    'https://github.com/neonjava/GMU_message_app/releases/download/'
-    'android-preview/gmu-message.apk',
+    'https://github.com/neonjava/GMU_message_app/releases/latest/'
+    'download/gmu-message.apk',
   );
 
   Future<void> _signInWithGoogle(BuildContext context) async {

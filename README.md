@@ -8,7 +8,7 @@
 the web, and a server written in Dart that you host yourself in one small
 container.
 
-### [Open the live app](https://gmu-message-app.web.app) · [Download for Android](https://github.com/neonjava/GMU_message_app/releases/download/android-preview/gmu-message.apk)
+### [Open the live app](https://gmu-message-app.web.app) · [Download for Android](https://github.com/neonjava/GMU_message_app/releases/latest/download/gmu-message.apk)
 
 [Try it](#try-it) · [Firebase](#firebase) · [Run a server](#run-your-own-server) ·
 [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) ·
@@ -75,9 +75,9 @@ In the browser: **<https://gmu-message-app.web.app>**. Sign in with Google or an
 email address.
 
 On an Android phone: [download the
-APK](https://github.com/neonjava/GMU_message_app/releases/download/android-preview/gmu-message.apk)
+APK](https://github.com/neonjava/GMU_message_app/releases/latest/download/gmu-message.apk)
 and open it. Android asks you to allow installing from your browser first.
-It is a preview build. It has to be removed before installing 1.0.
+All versions are on the [releases page](https://github.com/neonjava/GMU_message_app/releases).
 
 On your own computer you need [Flutter](https://docs.flutter.dev/get-started/install) 3.47 or newer.
 
